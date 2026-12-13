@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRUITY BADGER — The Gold Standard of Rare Harvest</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <!-- Google Fonts: Cinzel, Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0B0C',
+            charcoal: '#141416',
+            onyx: '#1B1B1F',
+            gold: {
+              light: '#F7DF8B',
+              DEFAULT: '#D4AF37',
+              rich: '#C59B27',
+              dark: '#8C6D1F',
+            },
+            ivory: '#F5F3EE',
+            muted: '#9D9A93',
+          },
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #0B0B0C;
+      --gold-primary: #D4AF37;
+      --gold-highlight: #F7DF8B;
+      --gold-shadow: #8C6D1F;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0B0B0C;
+      color: #F5F3EE;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0B0C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #8C6D1F, #D4AF37, #8C6D1F);
+      border-radius: 999px;
+    }
+
+    /* Metallic Gold Text Gradient */
+    .text-gold-foil {
+      background: linear-gradient(135deg, #F7DF8B 0%, #D4AF37 45%, #9E7B1C 75%, #F3CE68 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Metallic Gold Button */
+    .btn-gold {
+      background: linear-gradient(135deg, #F3CE68 0%, #D4AF37 50%, #A9821E 100%);
+      color: #0B0B0C;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 8px 28px -6px rgba(212, 175, 55, 0.45);
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px -4px rgba(243, 206, 104, 0.65);
+      filter: brightness(1.06);
+    }
+    .btn-gold:active {
+      transform: translateY(0px);
+    }
+
+    /* Glassmorphic Matte Black Card */
+    .glass-card {
+      background: linear-gradient(160deg, rgba(24, 24, 28, 0.78) 0%, rgba(12, 12, 14, 0.88) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      transition: border-color 0.4s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(243, 206, 104, 0.6);
+      box-shadow: 0 22px 50px -15px rgba(0, 0, 0, 0.85), 0 0 25px -5px rgba(212, 175, 55, 0.16);
+    }
+
+    /* Hairline Gold Divider */
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.5), transparent);
+    }
+
+    /* Fullscreen WebGL Canvas Container */
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle radial vignette for contrast over 3D scene */
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(11, 11, 12, 0.15) 0%, rgba(11, 11, 12, 0.72) 85%, rgba(11, 11, 12, 0.92) 100%);
+    }
+
+    /* Scroll Progress Rail */
+    .scroll-chapter-dot {
+      transition: all 0.3s ease;
+    }
+    .scroll-chapter-dot.active {
+      background-color: #D4AF37;
+      box-shadow: 0 0 12px #D4AF37;
+      transform: scale(1.35);
+    }
+
+    /* Floating subtle animation */
+    @keyframes pulseGold {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-gold {
+      animation: pulseGold 3.5s ease-in-out infinite;
+    }
+
+    /* Custom Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-obsidian">
+
+  <!-- Three.js Fixed Fullscreen 3D Canvas -->
+  <div id="webgl-container" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- Scroll Progress HUD (Right Edge) -->
+  <aside class="fixed right-5 top-1/2 -translate-y-1/2 z-30 hidden lg:flex flex-col items-center gap-4" aria-label="Scroll Chapter Indicator">
+    <span class="text-[10px] tracking-[0.25em] uppercase text-gold/70 [writing-mode:vertical-rl] rotate-180 mb-2">CHAPTER</span>
+    <a href="#hero" data-chapter="0" class="scroll-chapter-dot active w-2 h-2 rounded-full bg-gold/30 hover:bg-gold" title="01. The Crest"></a>
+    <a href="#philosophy" data-chapter="1" class="scroll-chapter-dot w-2 h-2 rounded-full bg-gold/30 hover:bg-gold" title="02. Philosophy"></a>
+    <a href="#vault" data-chapter="2" class="scroll-chapter-dot w-2 h-2 rounded-full bg-gold/30 hover:bg-gold" title="03. The Vault"></a>
+    <a href="#bespoke" data-chapter="3" class="scroll-chapter-dot w-2 h-2 rounded-full bg-gold/30 hover:bg-gold" title="04. Custom Crate"></a>
+    <a href="#boutique" data-chapter="4" class="scroll-chapter-dot w-2 h-2 rounded-full bg-gold/30 hover:bg-gold" title="05. Boutique"></a>
+  </aside>
+
+  <!-- Sticky Glassmorphic Navigation -->
+  <header class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 border-b border-gold/15 bg-obsidian/75 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Brand Crest + Wordmark -->
+      <a href="#hero" class="flex items-center gap-3.5 group focus:outline-none">
+        <!-- Custom Geometric Metallic Gold Honey Badger Emblem SVG -->
+        <div class="w-11 h-11 rounded-xl bg-charcoal border border-gold/40 flex items-center justify-center shadow-lg shadow-black/60 group-hover:border-gold transition-colors">
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Fruity Badger Crest">
+            <defs>
+              <linearGradient id="badgerGold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F7DF8B"/>
+                <stop offset="48%" stop-color="#D4AF37"/>
+                <stop offset="100%" stop-color="#8C6D1F"/>
+              </linearGradient>
+              <linearGradient id="badgerGoldDark" x1="16" y1="16" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#C59B27"/>
+                <stop offset="100%" stop-color="#6E5312"/>
+              </linearGradient>
+            </defs>
+            <!-- Outer Hexagonal Crest Shield -->
+            <path d="M32 4L55 17V44L32 60L9 44V17L32 4Z" stroke="url(#badgerGold)" stroke-width="2.2" fill="#0F0F11"/>
+            <!-- Honey Badger Iconic White/Gold Crown Mantle & Ears -->
+            <path d="M16 21L21 15L27 18H37L43 15L48 21L45 28L39 24H25L19 28L16 21Z" fill="url(#badgerGold)"/>
+            <!-- Fierce Geometric Brow & Cheekbones -->
+            <path d="M18 28L25 25L32 29L39 25L46 28L43 39L32 47L21 39L18 28Z" fill="#17171A" stroke="url(#badgerGold)" stroke-width="1.6"/>
+            <!-- Piercing Gold Eyes -->
+            <polygon points="22,31 28,33 24,35" fill="#F7DF8B"/>
+            <polygon points="42,31 36,33 40,35" fill="#F7DF8B"/>
+            <!-- Snout Bridge & Nose -->
+            <path d="M29 30L32 29L35 30L34 40L32 42L30 40L29 30Z" fill="url(#badgerGoldDark)"/>
+            <polygon points="29,41 35,41 32,45" fill="#F7DF8B"/>
+            <!-- Botanical Leaf Accent at Base -->
+            <path d="M25 50C28 52 30 52 32 54C34 52 36 52 39 50" stroke="url(#badgerGold)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-bold tracking-[0.22em] text-base sm:text-lg text-gold-foil block leading-none">FRUITY BADGER</span>
+          <span class="text-[10px] tracking-[0.3em] uppercase text-muted block mt-1">Exotic Fruit Atelier</span>
+        </div>
+      </a>
+
+      <!-- Center Navigation -->
+      <nav class="hidden md:flex items-center gap-8 text-xs font-medium tracking-[0.18em] uppercase text-ivory/80">
+        <a href="#philosophy" class="hover:text-gold transition-colors py-2">Philosophy</a>
+        <a href="#vault" class="hover:text-gold transition-colors py-2">Rare Vault</a>
+        <a href="#bespoke" class="hover:text-gold transition-colors py-2">Bespoke Crates</a>
+        <a href="#boutique" class="hover:text-gold transition-colors py-2">Boutique</a>
+      </nav>
+
+      <!-- Right Actions: Currency Toggle + Crate Drawer Trigger -->
+      <div class="flex items-center gap-3">
+        <button id="currency-toggle" onclick="toggleCurrency()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gold/25 bg-charcoal/80 text-xs font-semibold tracking-wider text-gold hover:border-gold transition-all" title="Switch Currency">
+          <span id="currency-label">₹ INR</span>
+        </button>
+
+        <button onclick="toggleCart(true)" class="relative inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-gold/40 bg-charcoal/90 hover:border-gold hover:bg-onyx transition-all group">
+          <svg class="w-4 h-4 text-gold group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+          <span class="text-xs font-semibold tracking-[0.15em] uppercase text-ivory hidden sm:inline">Crate</span>
+          <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-gold text-obsidian text-[11px] font-bold">2</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WRAPPER (Z-10 over 3D WebGL Canvas) -->
+  <main class="relative z-10">
+
+    <!-- CHAPTER 1: HERO SECTION -->
+    <section id="hero" data-scroll-chapter="0" class="min-h-screen flex items-center pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Left Hero Typography -->
+        <div class="lg:col-span-7 space-y-7">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-gold/35 bg-charcoal/70 backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-gold animate-ping"></span>
+            <span class="text-[11px] font-semibold tracking-[0.25em] uppercase text-gold-light">Winter-Solstice Private Harvest Live</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06]">
+            <span class="block text-ivory">FEARLESSLY FRESH.</span>
+            <span class="block text-gold-foil mt-1">UNAPOLOGETICALLY RARE.</span>
+          </h1>
+
+          <p class="font-serif italic text-xl sm:text-2xl text-ivory/85 max-w-2xl leading-relaxed">
+            Inspired by the relentless tenacity of the honey badger—we traverse volcanic slopes, misty mountain valleys, and heirloom groves to claim only the top 0.5% Brix-rated fruits on Earth.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#vault" class="btn-gold px-8 py-4 rounded-xl font-bold text-xs tracking-[0.2em] uppercase inline-flex items-center gap-3">
+              <span>Explore The Vault</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+              </svg>
+            </a>
+            <a href="#bespoke" class="px-7 py-4 rounded-xl border border-gold/35 bg-charcoal/60 backdrop-blur-md hover:border-gold hover:bg-charcoal text-ivory font-semibold text-xs tracking-[0.2em] uppercase transition-all">
+              Curate Gift Crate
+            </a>
+          </div>
+
+          <!-- Luxury Provenance Metrics -->
+          <div class="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-gold/15 max-w-xl">
+            <div>
+              <p class="font-display text-2xl sm:text-3xl font-bold text-gold">18°+</p>
+              <p class="text-[11px] tracking-[0.16em] uppercase text-muted mt-1">Min. Brix Nectar</p>
+            </div>
+            <div>
+              <p class="font-display text-2xl sm:text-3xl font-bold text-gold">24 HR</p>
+              <p class="text-[11px] tracking-[0.16em] uppercase text-muted mt-1">Orchard to Vault</p>
+            </div>
+            <div>
+              <p class="font-display text-2xl sm:text-3xl font-bold text-gold">0.5%</p>
+              <p class="text-[11px] tracking-[0.16em] uppercase text-muted mt-1">Harvest Selection</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Stage Hint Card (Allows 3D centerpiece to shine cleanly) -->
+        <div class="lg:col-span-5 flex flex-col items-center lg:items-end justify-end min-h-[260px] lg:min-h-[460px]">
+          <div class="glass-card rounded-2xl p-5 max-w-xs w-full mt-auto border-gold/30">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-bold tracking-[0.22em] uppercase text-gold">3D HARVEST // LIVE STAGE</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-gold/15 text-gold-light border border-gold/30">FRESH 3D</span>
+            </div>
+            <p class="font-display text-sm font-semibold text-ivory">Nilgiri Strawberry, Alphonso & Dragon Fruit</p>
+            <p class="text-xs text-muted mt-1 leading-relaxed">Scroll to tumble the 3D fresh fruit harvest cluster and floating orchard fruits across the page.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="gold-divider max-w-6xl mx-auto"></div>
+
+    <!-- CHAPTER 2: PHILOSOPHY & CRAFT -->
+    <section id="philosophy" data-scroll-chapter="1" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          <!-- Left Spacer for 3D Sculpture Orbit -->
+          <div class="lg:col-span-5 order-2 lg:order-1 flex justify-center">
+            <div class="glass-card rounded-3xl p-8 max-w-md w-full relative overflow-hidden">
+              <div class="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-gold/10 blur-2xl"></div>
+              <span class="text-xs font-bold tracking-[0.25em] uppercase text-gold">THE BADGER CODE</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-bold text-ivory mt-3 leading-snug">
+                "We Don't Settle for Sweet. We Hunt for Extraordinary."
+              </h3>
+              <p class="text-sm text-muted mt-4 leading-relaxed">
+                Just as the honey badger fears nothing when pursuing wild golden nectar, our agronomists reject 99.5% of commercial yields. Every fruit is non-destructively laser-scanned for sugar density before earning the Fruity Badger gold wax seal.
+              </p>
+              <div class="mt-6 pt-5 border-t border-gold/15 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-ivory">Master Sommelier & Botanist</p>
+                  <p class="text-[11px] text-gold">Aarav Vance-Kuroda</p>
+                </div>
+                <span class="font-serif italic text-2xl text-gold/80">Fruity Badger</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 3 Pillars -->
+          <div class="lg:col-span-7 order-1 lg:order-2 space-y-8">
+            <div>
+              <span class="text-xs font-bold tracking-[0.28em] uppercase text-gold">02 // ATELIER PHILOSOPHY</span>
+              <h2 class="font-display text-3xl sm:text-5xl font-bold text-ivory mt-2">
+                WILDLY SELECTIVE.<br/>
+                <span class="text-gold-foil">ZERO COMPROMISE.</span>
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <!-- Pillar 1 -->
+              <div class="glass-card rounded-2xl p-6 space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-gold/10 border border-gold/35 flex items-center justify-center text-gold">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                  </svg>
+                </div>
+                <h3 class="font-display text-lg font-bold text-ivory">Single-Origin Micro-Lots</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                  Partnered exclusively with generational family orchards in Miyazaki, Mount Etna, Hokkaido, and the Himalayan foothills.
+                </p>
+              </div>
+
+              <!-- Pillar 2 -->
+              <div class="glass-card rounded-2xl p-6 space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-gold/10 border border-gold/35 flex items-center justify-center text-gold">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                  </svg>
+                </div>
+                <h3 class="font-display text-lg font-bold text-ivory">Infrared Brix Verification</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                  Every individual piece is spectroscopically assayed for natural fructose harmony and aromatic terpene complexity.
+                </p>
+              </div>
+
+              <!-- Pillar 3 -->
+              <div class="glass-card rounded-2xl p-6 space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-gold/10 border border-gold/35 flex items-center justify-center text-gold">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                  </svg>
+                </div>
+                <h3 class="font-display text-lg font-bold text-ivory">Velvet Cold-Chain</h3>
+                <p class="text-xs text-muted leading-relaxed">
+                  Cradled in shock-absorbing charcoal velvet and climate-locked at 4°C from tree branch directly to your doorstep.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <div class="gold-divider max-w-6xl mx-auto"></div>
+
+    <!-- CHAPTER 3: CURATED RARE FRUIT VAULT -->
+    <section id="vault" data-scroll-chapter="2" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        
+        <!-- Section Header + Category Filter Pills -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <div>
+            <span class="text-xs font-bold tracking-[0.28em] uppercase text-gold">03 // CURATED COLLECTION</span>
+            <h2 class="font-display text-3xl sm:text-5xl font-bold text-ivory mt-2">
+              THE RARE <span class="text-gold-foil">HARVEST VAULT</span>
+            </h2>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Fruit Categories">
+            <button onclick="filterProducts('all')" data-filter="all" class="filter-btn active px-4 py-2.5 rounded-xl text-xs font-semibold tracking-[0.15em] uppercase transition-all bg-gold text-obsidian">
+              All Specimens
+            </button>
+            <button onclick="filterProducts('exotic')" data-filter="exotic" class="filter-btn px-4 py-2.5 rounded-xl text-xs font-semibold tracking-[0.15em] uppercase transition-all border border-gold/25 bg-charcoal/80 text-ivory/80 hover:border-gold">
+              Exotic Gems
+            </button>
+            <button onclick="filterProducts('citrus')" data-filter="citrus" class="filter-btn px-4 py-2.5 rounded-xl text-xs font-semibold tracking-[0.15em] uppercase transition-all border border-gold/25 bg-charcoal/80 text-ivory/80 hover:border-gold">
+              Heirloom Citrus
+            </button>
+            <button onclick="filterProducts('berries')" data-filter="berries" class="filter-btn px-4 py-2.5 rounded-xl text-xs font-semibold tracking-[0.15em] uppercase transition-all border border-gold/25 bg-charcoal/80 text-ivory/80 hover:border-gold">
+              Velvet Berries & Figs
+            </button>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <!-- Populated dynamically via JS for crisp interactivity -->
+        </div>
+
+      </div>
+    </section>
+
+    <div class="gold-divider max-w-6xl mx-auto"></div>
+
+    <!-- CHAPTER 4: BESPOKE GIFT CRATE CONFIGURATOR -->
+    <section id="bespoke" data-scroll-chapter="3" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="glass-card rounded-3xl p-6 sm:p-10 lg:p-12 border-gold/35 relative overflow-hidden">
+          
+          <!-- Ambient Gold Glow -->
+          <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-gold/10 blur-3xl pointer-events-none"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+            
+            <!-- Left: Configurator Controls -->
+            <div class="lg:col-span-7 space-y-6">
+              <div>
+                <span class="text-xs font-bold tracking-[0.28em] uppercase text-gold">04 // BESPOKE ATELIER</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-ivory mt-2">
+                  BUILD YOUR <span class="text-gold-foil">BADGER VAULT CRATE</span>
+                </h2>
+                <p class="text-sm text-muted mt-2 max-w-xl">
+                  Select any <strong class="text-ivory">3 rare harvest specimens</strong> below. Each bespoke presentation arrives in a laser-engraved matte obsidian wooden chest lined with gold-foil parchment and tasting notes.
+                </p>
+              </div>
+
+              <!-- Selection Grid -->
+              <div id="crate-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- Right: Live Matte-Black & Gold-Foil Crate Preview -->
+            <div class="lg:col-span-5">
+              <div class="rounded-2xl bg-obsidian/95 border border-gold/40 p-6 sm:p-7 shadow-2xl space-y-6">
+                <div class="flex items-center justify-between border-b border-gold/20 pb-4">
+                  <div>
+                    <span class="text-[10px] tracking-[0.24em] uppercase text-gold block">SIGNATURE PRESENTATION</span>
+                    <h3 class="font-display text-lg font-bold text-ivory mt-0.5">The Obsidian Trio Chest</h3>
+                  </div>
+                  <span id="crate-slot-count" class="px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-xs font-bold text-gold">3 / 3 Selected</span>
+                </div>
+
+                <!-- 3 Visual Slots -->
+                <div id="crate-slots-display" class="space-y-3">
+                  <!-- Populated dynamically -->
+                </div>
+
+                <!-- Engraving Note Input -->
+                <div>
+                  <label for="crate-engraving" class="block text-[11px] font-semibold tracking-[0.18em] uppercase text-muted mb-2">
+                    Complimentary Gold-Foil Ribbon Note
+                  </label>
+                  <input id="crate-engraving" type="text" maxlength="42" placeholder="e.g., Fearlessly Yours — Happy Anniversary" class="w-full px-4 py-3 rounded-xl bg-charcoal border border-gold/25 text-sm text-ivory placeholder-muted/50 focus:outline-none focus:border-gold transition-colors" />
+                </div>
+
+                <!-- Price + Add Custom Crate CTA -->
+                <div class="pt-3 border-t border-gold/20 flex items-center justify-between gap-4">
+                  <div>
+                    <span class="text-[11px] uppercase tracking-wider text-muted block">Bespoke Crate Total</span>
+                    <span id="crate-total-price" class="font-display text-2xl font-bold text-gold-foil">₹680</span>
+                  </div>
+                  <button id="add-custom-crate-btn" onclick="addCustomCrateToCart()" class="btn-gold px-6 py-3.5 rounded-xl font-bold text-xs tracking-[0.18em] uppercase">
+                    Seal & Add Crate
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="gold-divider max-w-6xl mx-auto"></div>
+
+    <!-- CHAPTER 5: FLAGSHIP BOUTIQUE & FOOTER -->
+    <footer id="boutique" data-scroll-chapter="4" class="pt-24 pb-14 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent to-obsidian">
+      <div class="max-w-7xl mx-auto space-y-16">
+        
+        <!-- Tasting Room & Private Dispatch Invitation -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <span class="text-xs font-bold tracking-[0.28em] uppercase text-gold">05 // FLAGSHIP SALON</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-ivory">
+              THE <span class="text-gold-foil">HONEY BADGER</span> TASTING ROOM
+            </h2>
+            <p class="text-sm text-muted leading-relaxed max-w-lg">
+              Experience guided seasonal fruit pairings, cold-pressed nectar flights, and private crate consultations at our flagship salon in Lavelle Road, Bengaluru & Colaba, Mumbai.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-xs">
+              <div class="glass-card rounded-xl p-4">
+                <p class="font-bold text-gold tracking-wider uppercase">BENGALURU ATELIER</p>
+                <p class="text-ivory/80 mt-1">18 Lavelle Road, Shanthala Nagar</p>
+                <p class="text-muted mt-0.5">Tue – Sun • 11:00 AM – 9:30 PM</p>
+              </div>
+              <div class="glass-card rounded-xl p-4">
+                <p class="font-bold text-gold tracking-wider uppercase">MUMBAI SALON</p>
+                <p class="text-ivory/80 mt-1">42 Arthur Bunder Rd, Colaba</p>
+                <p class="text-muted mt-0.5">Tue – Sun • 11:30 AM – 10:00 PM</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Private Harvest Dispatch Newsletter -->
+          <div class="lg:col-span-6">
+            <div class="glass-card rounded-3xl p-7 sm:p-9 border-gold/30 space-y-5">
+              <span class="text-[11px] font-bold tracking-[0.24em] uppercase text-gold">PRIVATE ALLOCATION LIST</span>
+              <h3 class="font-display text-2xl font-bold text-ivory">First Dibs on Micro-Lot Arrivals</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Ultra-rare harvests like Yubari King Melons and White Jewel Strawberries sell out within hours. Join our inner circle for SMS & email dispatch alerts.
+              </p>
+              <form onsubmit="handleNewsletterSubmit(event)" class="flex flex-col sm:flex-row gap-3 pt-1">
+                <input id="newsletter-email" type="email" required placeholder="Enter your email address..." class="flex-1 px-4 py-3.5 rounded-xl bg-obsidian border border-gold/30 text-sm text-ivory placeholder-muted/60 focus:outline-none focus:border-gold" />
+                <button type="submit" class="btn-gold px-6 py-3.5 rounded-xl font-bold text-xs tracking-[0.18em] uppercase whitespace-nowrap">
+                  Join The Syndicate
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="gold-divider"></div>
+
+        <!-- Bottom Brand Bar -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-muted">
+          <div class="flex items-center gap-3">
+            <span class="font-display font-bold tracking-[0.22em] text-gold">FRUITY BADGER</span>
+            <span>•</span>
+            <span>© 2026 Fruity Badger Exotic Atelier Pvt. Ltd.</span>
+          </div>
+          <div class="flex items-center gap-6">
+            <a href="#hero" class="hover:text-gold transition-colors">Back to Top</a>
+            <a href="#vault" class="hover:text-gold transition-colors">Brix Guarantee</a>
+            <a href="#bespoke" class="hover:text-gold transition-colors">Corporate Gifting</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- SLIDE-OVER SHOPPING CRATE DRAWER -->
+  <div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
+  
+  <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-charcoal border-l border-gold/30 z-50 translate-x-full transition-transform duration-350 ease-out flex flex-col shadow-2xl" aria-label="Shopping Crate Drawer">
+    
+    <!-- Drawer Header -->
+    <div class="p-6 border-b border-gold/20 flex items-center justify-between bg-obsidian">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+        <h2 class="font-display text-lg font-bold tracking-[0.16em] text-ivory">YOUR HARVEST CRATE</h2>
+      </div>
+      <button onclick="toggleCart(false)" class="w-9 h-9 rounded-xl border border-gold/25 flex items-center justify-center text-muted hover:text-gold hover:border-gold transition-colors" aria-label="Close Crate Drawer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Cold-Chain Assurance Strip -->
+    <div class="px-6 py-2.5 bg-gold/10 border-b border-gold/20 flex items-center justify-between text-[11px] text-gold-light">
+      <span>✦ Complimentary 4°C Chilled Courier Included</span>
+      <span class="font-semibold">INSURED</span>
+    </div>
+
+    <!-- Drawer Body / Cart Items -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+    <!-- Drawer Footer / Subtotal & Checkout -->
+    <div id="cart-footer" class="p-6 border-t border-gold/25 bg-obsidian space-y-4">
+      <div class="space-y-1.5 text-xs">
+        <div class="flex justify-between text-muted">
+          <span>Velvet Cold-Chain Packaging</span>
+          <span class="text-gold">COMPLIMENTARY</span>
+        </div>
+        <div class="flex justify-between items-baseline pt-2 border-t border-gold/15">
+          <span class="font-semibold uppercase tracking-wider text-ivory">Estimated Total</span>
+          <span id="cart-subtotal" class="font-display text-2xl font-bold text-gold-foil">₹420</span>
+        </div>
+      </div>
+
+      <button onclick="processCheckout()" class="btn-gold w-full py-4 rounded-xl font-bold text-xs tracking-[0.2em] uppercase flex items-center justify-center gap-2">
+        <span>Complete Private Order</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- APPLICATION SCRIPT: Three.js 3D Fresh Fruit Choreography + Atelier Store Logic -->
+  <script>
+    // =========================================================================
+    // 1. PRODUCT CATALOG DATA (Affordable Everyday Boutique Harvests)
+    // =========================================================================
+    const PRODUCTS = [
+      {
+        id: 'ratnagiri-alphonso',
+        name: 'Ratnagiri Alphonso Mangoes',
+        subtitle: 'GI-Tagged Devgad & Ratnagiri • Box of 6',
+        category: 'exotic',
+        origin: 'Ratnagiri, Maharashtra',
+        brix: '19.5° Brix',
+        brixPercent: 96,
+        priceINR: 280,
+        badge: 'CROWN JEWEL',
+        accentColor: '#F59E0B',
+        description: 'Saffron-gold, fiberless pulp with unmistakable floral honey aroma, naturally ripened in dry grass.',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16"><defs><linearGradient id="g1" x1="15" y1="10" x2="65" y2="70" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FDE68A"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B91C1C"/></linearGradient></defs><path d="M44 14C58 16 66 30 62 47C58 62 42 69 29 64C18 60 15 47 21 34C27 21 33 12 44 14Z" fill="url(#g1)" stroke="#F7DF8B" stroke-width="1.5"/><path d="M44 14C44 8 50 6 54 8" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'nilgiri-strawberries',
+        name: 'Nilgiri Royal Strawberries',
+        subtitle: 'Morning Mist Hand-Picked • 400g Punnet',
+        category: 'berries',
+        origin: 'Ooty & Mahabaleshwar',
+        brix: '16.5° Brix',
+        brixPercent: 86,
+        priceINR: 160,
+        badge: 'FRESH PICK',
+        accentColor: '#E11D48',
+        description: 'Glossy ruby-red berries bursting with balanced sweet-tart juice and fragrant wild berry aromatics.',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16"><defs><linearGradient id="gStrawberry" x1="20" y1="16" x2="60" y2="68" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FB7185"/><stop offset="55%" stop-color="#E11D48"/><stop offset="100%" stop-color="#881337"/></linearGradient></defs><path d="M40 24C28 24 20 33 23 46C26 58 36 66 40 66C44 66 54 58 57 46C60 33 52 24 40 24Z" fill="url(#gStrawberry)" stroke="#F7DF8B" stroke-width="1.4"/><path d="M27 24L33 17L40 22L47 17L53 24L40 26Z" fill="#22C55E" stroke="#D4AF37" stroke-width="1.2"/><circle cx="34" cy="38" r="1.3" fill="#FDE047"/><circle cx="46" cy="38" r="1.3" fill="#FDE047"/><circle cx="40" cy="46" r="1.3" fill="#FDE047"/><circle cx="35" cy="54" r="1.3" fill="#FDE047"/><circle cx="45" cy="54" r="1.3" fill="#FDE047"/></svg>`
+      },
+      {
+        id: 'thai-dragon-pitaya',
+        name: 'Ruby Dragon Pitaya',
+        subtitle: 'Red-Fleshed Antioxidant • Pack of 2',
+        category: 'exotic',
+        origin: 'Coorg & Deccan Farms',
+        brix: '18.2° Brix',
+        brixPercent: 90,
+        priceINR: 140,
+        badge: 'RARE HARVEST',
+        accentColor: '#E11D48',
+        description: 'Vibrant magenta flesh dotted with crisp micro-seeds, offering clean, refreshing tropical sweetness.',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16"><defs><linearGradient id="g2" x1="20" y1="12" x2="60" y2="68" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FB7185"/><stop offset="55%" stop-color="#BE123C"/><stop offset="100%" stop-color="#4C0519"/></linearGradient></defs><ellipse cx="40" cy="43" rx="20" ry="24" fill="url(#g2)" stroke="#F7DF8B" stroke-width="1.5"/><path d="M26 24L20 14L32 20L40 10L48 20L60 14L54 24" stroke="#D4AF37" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: 'mahabaleshwar-figs',
+        name: 'Poona Honey Anjeer Figs',
+        subtitle: 'Tree-Ripened Velvet Skin • Box of 8',
+        category: 'berries',
+        origin: 'Purandar, Maharashtra',
+        brix: '21.0° Brix',
+        brixPercent: 99,
+        priceINR: 210,
+        badge: 'NECTAR PEAK',
+        accentColor: '#9333EA',
+        description: 'Plump purple-bronze figs weeping natural honey drops, revealing jammy ruby-amber interiors.',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16"><defs><linearGradient id="g3" x1="22" y1="14" x2="58" y2="68" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#7E22CE"/><stop offset="60%" stop-color="#3B0764"/><stop offset="100%" stop-color="#18181B"/></linearGradient></defs><path d="M40 14C44 24 58 32 58 48C58 59 50 66 40 66C30 66 22 59 22 48C22 32 36 24 40 14Z" fill="url(#g3)" stroke="#D4AF37" stroke-width="1.6"/><circle cx="40" cy="52" r="4" fill="#F7DF8B" opacity="0.8"/></svg>`
+      },
+      {
+        id: 'nagpur-mandarin',
+        name: 'Nagpur Gold Mandarins',
+        subtitle: 'Sun-Drenched Easy-Peel • 1 kg Crate',
+        category: 'citrus',
+        origin: 'Vidarbha, Nagpur',
+        brix: '16.8° Brix',
+        brixPercent: 85,
+        priceINR: 120,
+        badge: 'HERITAGE CITRUS',
+        accentColor: '#EA580C',
+        description: 'Thin, fragrant tangerine peel encasing sweet, seed-light segments bursting with bright citrus nectar.',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16"><defs><radialGradient id="g5" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#FB923C"/><stop offset="55%" stop-color="#EA580C"/><stop offset="100%" stop-color="#9A3412"/></radialGradient></defs><circle cx="40" cy="43" r="22" fill="url(#g5)" stroke="#F7DF8B" stroke-width="1.5"/><path d="M40 21C43 16 50 15 53 18C49 21 44 22 40 21Z" fill="#22C55E"/></svg>`
+      },
+      {
+        id: 'kashmiri-honeycrisp',
+        name: 'Kinnaur Gold-Blush Apples',
+        subtitle: 'High-Altitude Crisp • Box of 6 (1 kg)',
+        category: 'berries',
+        origin: 'Kinnaur & Shimla Hills',
+        brix: '17.9° Brix',
+        brixPercent: 89,
+        priceINR: 190,
+        badge: 'ALPINE RESERVE',
+        accentColor: '#F43F5E',
+        description: 'Slow-ripened in crisp Himalayan mountain air for explosive crunch and honeyed natural sweetness.',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16"><defs><linearGradient id="g6" x1="20" y1="20" x2="60" y2="66" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FDE047"/><stop offset="50%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#881337"/></linearGradient></defs><path d="M40 25C31 19 19 25 19 39C19 54 30 65 37 65C39 65 40 63 40 63C40 63 41 65 43 65C50 65 61 54 61 39C61 25 49 19 40 25Z" fill="url(#g6)" stroke="#F7DF8B" stroke-width="1.5"/><path d="M40 25V15" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'nashik-ruby-grapes',
+        name: 'Sonaka & Crimson Seedless Grapes',
+        subtitle: 'Crisp Export-Grade Clusters • 750g',
+        category: 'berries',
+        origin: 'Nashik Valley',
+        brix: '20.2° Brix',
+        brixPercent: 95,
+        priceINR: 150,
+        badge: 'VINEYARD SELECT',
+        accentColor: '#A855F7',
+        description: 'Snappy, elongated ruby and emerald berries brimming with concentrated vineyard nectar.',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16"><circle cx="34" cy="34" r="7" fill="#9333EA" stroke="#F7DF8B" stroke-width="1.2"/><circle cx="46" cy="34" r="7" fill="#7E22CE" stroke="#F7DF8B" stroke-width="1.2"/><circle cx="40" cy="44" r="7" fill="#A855F7" stroke="#F7DF8B" stroke-width="1.2"/><circle cx="31" cy="46" r="6.5" fill="#6B21A8" stroke="#F7DF8B" stroke-width="1.2"/><circle cx="49" cy="46" r="6.5" fill="#9333EA" stroke="#F7DF8B" stroke-width="1.2"/><circle cx="40" cy="55" r="7" fill="#7E22CE" stroke="#F7DF8B" stroke-width="1.2"/><path d="M40 27V16M40 20C45 17 50 18 52 21" stroke="#22C55E" stroke-width="2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'coorg-hass-avocado',
+        name: 'Coorg Butter-Hass Avocados',
+        subtitle: 'Creamy Shade-Grown • Pack of 3',
+        category: 'exotic',
+        origin: 'Kodagu Estates, Karnataka',
+        brix: '14.5° Brix',
+        brixPercent: 82,
+        priceINR: 240,
+        badge: 'ESTATE HARVEST',
+        accentColor: '#16A34A',
+        description: 'Rich, nutty emerald flesh harvested from misty coffee-estate canopies in Coorg.',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16"><path d="M40 14C31 14 23 28 23 45C23 58 30 66 40 66C50 66 57 58 57 45C57 28 49 14 40 14Z" fill="#15803D" stroke="#F7DF8B" stroke-width="1.5"/><path d="M40 20C34 20 28 31 28 44C28 54 33 60 40 60C47 60 52 54 52 44C52 31 46 20 40 20Z" fill="#BEF264"/><circle cx="40" cy="47" r="8" fill="#78350F" stroke="#D4AF37" stroke-width="1.2"/></svg>`
+      },
+      {
+        id: 'sweet-lime-mosambi',
+        name: 'Ananthapur Gold Sweet Lime',
+        subtitle: 'Juicy Cold-Press Grade • 1.2 kg',
+        category: 'citrus',
+        origin: 'Ananthapur Orchards',
+        brix: '15.8° Brix',
+        brixPercent: 84,
+        priceINR: 130,
+        badge: 'DAILY NECTAR',
+        accentColor: '#EAB308',
+        description: 'Low-acid, ultra-juicy golden-green citrus prized for pure, silky morning nectar.',
+        svgIcon: `<svg viewBox="0 0 80 80" class="w-16 h-16"><circle cx="40" cy="43" r="21" fill="#84CC16" stroke="#F7DF8B" stroke-width="1.5"/><circle cx="40" cy="43" r="16" fill="#FEF08A" opacity="0.35"/><path d="M40 22V14" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let currentCurrency = 'INR'; // 'INR' or 'USD'
+    const USD_RATE = 0.012;
+
+    // Pre-populate cart with 2 realistic everyday boutique items
+    let cart = [
+      { id: 'ratnagiri-alphonso', name: 'Ratnagiri Alphonso Mangoes', priceINR: 280, qty: 1, meta: 'GI-Tagged Box of 6' },
+      { id: 'thai-dragon-pitaya', name: 'Ruby Dragon Pitaya', priceINR: 140, qty: 1, meta: 'Pack of 2 • Red-Fleshed' }
+    ];
+
+    // Bespoke Crate selected IDs (Default 3 items)
+    let selectedCrateIds = ['ratnagiri-alphonso', 'nilgiri-strawberries', 'mahabaleshwar-figs'];
+    const CHEST_PACKAGING_INR = 49; // Affordable signature matte-black & gold ribbon chest fee
+
+    // =========================================================================
+    // 3. CURRENCY & FORMATTING HELPERS
+    // =========================================================================
+    function formatPrice(inrAmount) {
+      if (currentCurrency === 'INR') {
+        return '₹' + Math.round(inrAmount).toLocaleString('en-IN');
+      } else {
+        const usd = Math.max(1.5, inrAmount * USD_RATE);
+        return '$' + usd.toFixed(2);
+      }
+    }
+
+    function toggleCurrency() {
+      currentCurrency = currentCurrency === 'INR' ? 'USD' : 'INR';
+      document.getElementById('currency-label').textContent = currentCurrency === 'INR' ? '₹ INR' : '$ USD';
+      renderProducts(currentFilter);
+      renderCrateConfigurator();
+      renderCart();
+      showToast(`Display currency switched to ${currentCurrency}`);
+    }
+
+    // =========================================================================
+    // 4. PRODUCT GRID RENDERING & FILTERING
+    // =========================================================================
+    let currentFilter = 'all';
+
+    function filterProducts(category) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-filter') === category;
+        if (isMatch) {
+          btn.classList.add('bg-gold', 'text-obsidian');
+          btn.classList.remove('bg-charcoal/80', 'text-ivory/80', 'border', 'border-gold/25');
+        } else {
+          btn.classList.remove('bg-gold', 'text-obsidian');
+          btn.classList.add('bg-charcoal/80', 'text-ivory/80', 'border', 'border-gold/25');
+        }
+      });
+      renderProducts(category);
+    }
+
+    function renderProducts(category = 'all') {
+      const grid = document.getElementById('product-grid');
+      const filtered = category === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === category);
+
+      grid.innerHTML = filtered.map(product => `
+        <article class="glass-card rounded-3xl p-6 flex flex-col justify-between group relative overflow-hidden">
+          <!-- Top Badge & Origin -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-5">
+              <span class="text-[10px] font-bold tracking-[0.2em] uppercase px-2.5 py-1 rounded-full bg-gold/15 border border-gold/35 text-gold-light">
+                ${product.badge}
+              </span>
+              <span class="text-[11px] text-muted flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                ${product.origin}
+              </span>
+            </div>
+
+            <!-- Custom Botanical SVG Emblem Display -->
+            <div class="h-32 rounded-2xl bg-obsidian/85 border border-gold/15 flex items-center justify-center mb-5 relative overflow-hidden group-hover:border-gold/40 transition-colors">
+              <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,#D4AF37_0%,transparent_70%)]"></div>
+              <div class="transform group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
+                ${product.svgIcon}
+              </div>
+            </div>
+
+            <!-- Title & Subtitle -->
+            <h3 class="font-display text-xl font-bold text-ivory group-hover:text-gold-light transition-colors">
+              ${product.name}
+            </h3>
+            <p class="text-xs font-medium text-gold/90 mt-1">${product.subtitle}</p>
+            <p class="text-xs text-muted mt-3 leading-relaxed">
+              ${product.description}
+            </p>
+          </div>
+
+          <!-- Brix Sweetness Meter + Price + Add CTA -->
+          <div class="mt-6 pt-5 border-t border-gold/15 space-y-4">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1.5">
+                <span class="uppercase tracking-wider text-muted">Sweetness Assay</span>
+                <span class="font-bold text-gold-light">${product.brix}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-obsidian overflow-hidden border border-gold/15">
+                <div class="h-full rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-light" style="width: ${product.brixPercent}%"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-muted block">Atelier Price</span>
+                <span class="font-display text-xl font-bold text-ivory">${formatPrice(product.priceINR)}</span>
+              </div>
+              <button onclick="addToCart('${product.id}')" class="btn-gold px-4 py-2.5 rounded-xl font-bold text-[11px] tracking-[0.16em] uppercase inline-flex items-center gap-1.5">
+                <span>+ Add to Crate</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. BESPOKE GIFT CRATE CONFIGURATOR
+    // =========================================================================
+    function renderCrateConfigurator() {
+      const selectorGrid = document.getElementById('crate-selector-grid');
+      const slotsDisplay = document.getElementById('crate-slots-display');
+      const countBadge = document.getElementById('crate-slot-count');
+      const totalPriceEl = document.getElementById('crate-total-price');
+
+      // Render selectable fruit pills
+      selectorGrid.innerHTML = PRODUCTS.map(p => {
+        const isSelected = selectedCrateIds.includes(p.id);
+        return `
+          <button type="button" onclick="toggleCrateSpecimen('${p.id}')" class="text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+            isSelected 
+              ? 'bg-gold/15 border-gold shadow-lg shadow-gold/10' 
+              : 'bg-obsidian/70 border-gold/20 hover:border-gold/50'
+          }">
+            <div class="min-w-0">
+              <p class="font-display text-sm font-bold text-ivory truncate">${p.name}</p>
+              <p class="text-[11px] text-muted truncate">${p.origin} • ${p.brix}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-semibold text-gold">${formatPrice(p.priceINR)}</span>
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${
+                isSelected ? 'bg-gold text-obsidian' : 'border border-gold/40 text-transparent'
+              }">✓</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Render 3 slots
+      countBadge.textContent = `${selectedCrateIds.length} / 3 Selected`;
+      let slotsHTML = '';
+      let sumINR = CHEST_PACKAGING_INR; // Luxury Obsidian Chest Packaging Fee
+
+      for (let i = 0; i < 3; i++) {
+        const prodId = selectedCrateIds[i];
+        const prod = PRODUCTS.find(p => p.id === prodId);
+        if (prod) {
+          sumINR += prod.priceINR;
+          slotsHTML += `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-charcoal border border-gold/30">
+              <div class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-lg bg-gold/20 text-gold font-display text-xs font-bold flex items-center justify-center">0${i + 1}</span>
+                <div>
+                  <p class="text-xs font-bold text-ivory">${prod.name}</p>
+                  <p class="text-[10px] text-muted">${prod.origin}</p>
+                </div>
+              </div>
+              <button onclick="toggleCrateSpecimen('${prod.id}')" class="text-[11px] text-muted hover:text-gold px-2">Remove</button>
+            </div>
+          `;
+        } else {
+          slotsHTML += `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-charcoal/40 border border-dashed border-gold/25 text-muted">
+              <div class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-lg bg-obsidian text-muted font-display text-xs font-bold flex items-center justify-center">0${i + 1}</span>
+                <span class="text-xs italic">Select a harvest specimen from left...</span>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      slotsDisplay.innerHTML = slotsHTML;
+      totalPriceEl.textContent = formatPrice(sumINR);
+    }
+
+    function toggleCrateSpecimen(id) {
+      const idx = selectedCrateIds.indexOf(id);
+      if (idx > -1) {
+        selectedCrateIds.splice(idx, 1);
+      } else {
+        if (selectedCrateIds.length >= 3) {
+          showToast('Maximum 3 specimens per Obsidian Chest. Remove one first.');
+          return;
+        }
+        selectedCrateIds.push(id);
+      }
+      renderCrateConfigurator();
+    }
+
+    function addCustomCrateToCart() {
+      if (selectedCrateIds.length < 3) {
+        showToast('Please select all 3 rare specimens to seal your crate.');
+        return;
+      }
+      const names = selectedCrateIds.map(id => PRODUCTS.find(p => p.id === id).name);
+      const totalINR = selectedCrateIds.reduce((acc, id) => acc + PRODUCTS.find(p => p.id === id).priceINR, CHEST_PACKAGING_INR);
+      const note = document.getElementById('crate-engraving').value.trim();
+
+      const customId = 'custom-crate-' + Date.now();
+      cart.push({
+        id: customId,
+        name: 'Bespoke Obsidian Trio Chest',
+        priceINR: totalINR,
+        qty: 1,
+        meta: `${names.join(' + ')}${note ? ` • Note: "${note}"` : ''}`
+      });
+
+      renderCart();
+      toggleCart(true);
+      showToast('Bespoke Obsidian Trio Chest sealed & added to your crate!');
+    }
+
+    // =========================================================================
+    // 6. SHOPPING CRATE DRAWER & CHECKOUT
+    // =========================================================================
+    function addToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          priceINR: product.priceINR,
+          qty: 1,
+          meta: product.subtitle
+        });
+      }
+
+      renderCart();
+      showToast(`Added "${product.name}" to your Harvest Crate.`);
+    }
+
+    function updateQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const badge = document.getElementById('cart-badge');
+      const subtotalEl = document.getElementById('cart-subtotal');
+
+      const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      badge.textContent = totalCount;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-obsidian border border-gold/25 flex items-center justify-center text-gold/60">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+              </svg>
+            </div>
+            <p class="font-display text-base font-bold text-ivory">Your Vault Crate is Empty</p>
+            <p class="text-xs text-muted max-w-xs">Explore our rare Brix-certified harvests and curate your private dispatch.</p>
+          </div>
+        `;
+        subtotalEl.textContent = formatPrice(0);
+        return;
+      }
+
+      let subtotalINR = 0;
+      container.innerHTML = cart.map((item, idx) => {
+        subtotalINR += item.priceINR * item.qty;
+        return `
+          <div class="p-4 rounded-2xl bg-obsidian/90 border border-gold/20 flex flex-col gap-3">
+            <div class="flex justify-between items-start gap-3">
+              <div>
+                <h4 class="font-display text-sm font-bold text-ivory">${item.name}</h4>
+                <p class="text-[11px] text-muted mt-0.5 leading-snug">${item.meta}</p>
+              </div>
+              <span class="font-display text-sm font-bold text-gold shrink-0">${formatPrice(item.priceINR * item.qty)}</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-gold/10">
+              <div class="inline-flex items-center rounded-lg border border-gold/25 bg-charcoal">
+                <button onclick="updateQty(${idx}, -1)" class="px-2.5 py-1 text-xs font-bold text-gold hover:bg-gold/10">-</button>
+                <span class="px-3 py-1 text-xs font-semibold text-ivory">${item.qty}</span>
+                <button onclick="updateQty(${idx}, 1)" class="px-2.5 py-1 text-xs font-bold text-gold hover:bg-gold/10">+</button>
+              </div>
+              <button onclick="updateQty(${idx}, -${item.qty})" class="text-[11px] text-muted hover:text-rose-400 transition-colors">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      subtotalEl.textContent = formatPrice(subtotalINR);
+    }
+
+    function toggleCart(open) {
+      const overlay = document.getElementById('cart-overlay');
+      const drawer = document.getElementById('cart-drawer');
+
+      if (open) {
+        overlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          overlay.classList.remove('opacity-0');
+          drawer.classList.remove('translate-x-full');
+        });
+      } else {
+        overlay.classList.add('opacity-0');
+        drawer.classList.add('translate-x-full');
+        setTimeout(() => overlay.classList.add('hidden'), 300);
+      }
+    }
+
+    function processCheckout() {
+      if (cart.length === 0) {
+        showToast('Add a rare specimen to your crate before checking out.');
+        return;
+      }
+      const orderRef = 'FB-' + Math.floor(100000 + Math.random() * 900000);
+      cart = [];
+      renderCart();
+      toggleCart(false);
+      showToast(`Private Dispatch Confirmed! Ref #${orderRef} — Chilled courier scheduled.`);
+    }
+
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('newsletter-email');
+      if (input.value) {
+        showToast(`Welcome to the Fruity Badger Syndicate (${input.value}).`);
+        input.value = '';
+      }
+    }
+
+    // =========================================================================
+    // 7. LUXURY TOAST NOTIFICATION SYSTEM (Zero alert() usage)
+    // =========================================================================
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto px-5 py-3.5 rounded-2xl bg-charcoal/95 border border-gold/50 shadow-2xl backdrop-blur-xl flex items-center gap-3 text-xs text-ivory transform translate-y-3 opacity-0 transition-all duration-300 max-w-sm';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-gold shrink-0"></span>
+        <span class="leading-snug">${message}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-3', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // =========================================================================
+    // 8. THREE.JS INTERACTIVE 3D SCROLL-CHOREOGRAPHED SCULPTURE
+    // =========================================================================
+    function initThreeJS() {
+      const container = document.getElementById('webgl-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0B0B0C, 0.045);
+
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 11);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      container.appendChild(renderer.domElement);
+
+      // Studio & Golden Rim Lighting
+      const ambientLight = new THREE.AmbientLight(0xFFF6E0, 0.45);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xF7DF8B, 2.2);
+      keyLight.position.set(6, 8, 7);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.PointLight(0xD4AF37, 3.0, 25);
+      rimLight.position.set(-6, -4, 5);
+      scene.add(rimLight);
+
+      const rubyAccentLight = new THREE.PointLight(0xE11D48, 1.8, 20);
+      rubyAccentLight.position.set(4, -5, -3);
+      scene.add(rubyAccentLight);
+
+      // Master Sculpture Group (Moves & Morphs across Scroll Chapters)
+      const sculptureGroup = new THREE.Group();
+      sculptureGroup.position.set(2.4, 0.2, 0);
+      scene.add(sculptureGroup);
+
+      // Materials
+      const brushedGoldMat = new THREE.MeshStandardMaterial({
+        color: 0xD4AF37,
+        metalness: 0.92,
+        roughness: 0.22,
+      });
+
+      const highlightGoldMat = new THREE.MeshStandardMaterial({
+        color: 0xF7DF8B,
+        metalness: 0.95,
+        roughness: 0.14,
+      });
+
+      const matteObsidianMat = new THREE.MeshStandardMaterial({
+        color: 0x121215,
+        metalness: 0.35,
+        roughness: 0.65,
+      });
+
+      const rubyFruitCoreMat = new THREE.MeshPhysicalMaterial({
+        color: 0x9F1239,
+        emissive: 0x2A040E,
+        metalness: 0.15,
+        roughness: 0.28,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.15,
+      });
+
+      // 1. Central Faceted Exotic Fruit Core (Dragonfruit / Pomegranate Jewel)
+      const coreGeo = new THREE.IcosahedronGeometry(1.65, 2);
+      const coreMesh = new THREE.Mesh(coreGeo, rubyFruitCoreMat);
+      sculptureGroup.add(coreMesh);
+
+      // 2. Sculptural Golden Botanical Crown / Spikes around the Core
+      const crownGroup = new THREE.Group();
+      const petalGeo = new THREE.ConeGeometry(0.24, 1.05, 5);
+      const goldenDirections = [
+        [0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0],
+        [0.7, 0.7, 0.2], [-0.7, 0.7, -0.2], [0.7, -0.7, -0.2], [-0.7, -0.7, 0.2],
+        [0.2, 0.6, 0.75], [-0.2, -0.6, -0.75], [-0.2, 0.6, -0.75], [0.2, -0.6, 0.75]
+      ];
+      goldenDirections.forEach(dir => {
+        const v = new THREE.Vector3(dir[0], dir[1], dir[2]).normalize();
+        const spike = new THREE.Mesh(petalGeo, brushedGoldMat);
+        spike.position.copy(v.clone().multiplyScalar(1.88));
+        spike.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+        crownGroup.add(spike);
+      });
+      sculptureGroup.add(crownGroup);
+
+      // 3. Outer Matte-Black & Gold Astrolabe Orbital Rings
+      const ring1Geo = new THREE.TorusGeometry(2.55, 0.045, 24, 120);
+      const ring1 = new THREE.Mesh(ring1Geo, highlightGoldMat);
+      ring1.rotation.x = Math.PI * 0.35;
+      sculptureGroup.add(ring1);
+
+      const ring2Geo = new THREE.TorusGeometry(3.05, 0.075, 24, 120);
+      const ring2 = new THREE.Mesh(ring2Geo, matteObsidianMat);
+      ring2.rotation.y = Math.PI * 0.28;
+      sculptureGroup.add(ring2);
+
+      const ring3Geo = new THREE.TorusGeometry(3.12, 0.02, 16, 120);
+      const ring3 = new THREE.Mesh(ring3Geo, brushedGoldMat);
+      ring3.rotation.y = Math.PI * 0.28;
+      sculptureGroup.add(ring3);
+
+      // 4. Orbiting Golden Nectar Satellites (Mini Citrus / Berry Orbs)
+      const satellites = [];
+      const satGeo = new THREE.OctahedronGeometry(0.24, 1);
+      for (let i = 0; i < 5; i++) {
+        const sat = new THREE.Mesh(satGeo, i % 2 === 0 ? highlightGoldMat : rubyFruitCoreMat);
+        const angle = (i / 5) * Math.PI * 2;
+        sat.userData = { angle, radius: 3.5 + (i % 2) * 0.45, speed: 0.4 + i * 0.08, yOffset: (i - 2) * 0.45 };
+        sculptureGroup.add(sat);
+        satellites.push(sat);
+      }
+
+      // 5. Floating Golden Pollen Dust Particles in 3D Space
+      const particleCount = 260;
+      const posArray = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        posArray[i] = (Math.random() - 0.5) * 26;
+        posArray[i + 1] = (Math.random() - 0.5) * 20;
+        posArray[i + 2] = (Math.random() - 0.5) * 14 - 2;
+      }
+      const particlesGeo = new THREE.BufferGeometry();
+      particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+      const particlesMat = new THREE.PointsMaterial({
+        size: 0.065,
+        color: 0xF7DF8B,
+        transparent: true,
+        opacity: 0.72,
+      });
+      const pollenParticles = new THREE.Points(particlesGeo, particlesMat);
+      scene.add(pollenParticles);
+
+      // Mouse & Scroll Choreography State
+      let mouseX = 0;
+      let mouseY = 0;
+      let targetScrollProgress = 0;
+      let currentScrollProgress = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+      }, { passive: true });
+
+      window.addEventListener('scroll', () => {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        targetScrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        updateChapterDots(targetScrollProgress);
+      }, { passive: true });
+
+      function updateChapterDots(progress) {
+        const chapterIdx = Math.min(4, Math.floor(progress * 4.99));
+        document.querySelectorAll('.scroll-chapter-dot').forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === chapterIdx);
+        });
+      }
+
+      // Responsive Resize Handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Animation Loop
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+
+        // Smooth lerp scroll interpolation
+        currentScrollProgress += (targetScrollProgress - currentScrollProgress) * 0.065;
+
+        // Scroll-choreographed 3D positioning across chapters:
+        // Hero (0.0) -> Right side | Philosophy (0.25) -> Left side | Vault (0.55) -> Center deep | Crate (0.8) -> Right subtle
+        const isMobile = window.innerWidth < 1024;
+        const baseSpread = isMobile ? 0.4 : 2.55;
+        const targetX = Math.cos(currentScrollProgress * Math.PI * 2.2) * baseSpread;
+        const targetY = Math.sin(currentScrollProgress * Math.PI * 1.5) * 0.55;
+        const targetZ = -Math.sin(currentScrollProgress * Math.PI) * 2.2;
+
+        sculptureGroup.position.x += (targetX + mouseX * 0.45 - sculptureGroup.position.x) * 0.06;
+        sculptureGroup.position.y += (targetY + mouseY * 0.35 - sculptureGroup.position.y) * 0.06;
+        sculptureGroup.position.z += (targetZ - sculptureGroup.position.z) * 0.06;
+
+        // Continuous + Scroll-driven rotations
+        coreMesh.rotation.y = elapsed * 0.25 + currentScrollProgress * Math.PI * 3;
+        coreMesh.rotation.x = Math.sin(elapsed * 0.3) * 0.2 + currentScrollProgress * 1.4;
+
+        crownGroup.rotation.y = -elapsed * 0.18 + currentScrollProgress * Math.PI * 2;
+        crownGroup.rotation.z = elapsed * 0.12;
+
+        // Subtle breathing scale on the golden crown spikes
+        const pulse = 1 + Math.sin(elapsed * 1.8) * 0.035;
+        crownGroup.scale.set(pulse, pulse, pulse);
+
+        ring1.rotation.z = elapsed * 0.35 + currentScrollProgress * 4;
+        ring1.rotation.x = Math.PI * 0.35 + Math.sin(elapsed * 0.4) * 0.15;
+
+        ring2.rotation.x = elapsed * 0.22 - currentScrollProgress * 3;
+        ring2.rotation.y = Math.PI * 0.28 + elapsed * 0.15;
+        ring3.rotation.copy(ring2.rotation);
+
+        // Orbiting satellites
+        satellites.forEach(sat => {
+          const a = sat.userData.angle + elapsed * sat.userData.speed + currentScrollProgress * 3;
+          sat.position.set(
+            Math.cos(a) * sat.userData.radius,
+            sat.userData.yOffset + Math.sin(elapsed * 1.2 + a) * 0.25,
+            Math.sin(a) * sat.userData.radius
+          );
+          sat.rotation.y += 0.03;
+          sat.rotation.x += 0.02;
+        });
+
+        // Gentle golden pollen drift
+        pollenParticles.rotation.y = elapsed * 0.03 + mouseX * 0.08;
+        pollenParticles.position.y = Math.sin(elapsed * 0.25) * 0.3 + currentScrollProgress * 2.5;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE ON WINDOW LOAD
+    // =========================================================================
+    // 8. THREE.JS INTERACTIVE 3D FRESH FRUIT SCULPTURE & FLOATING ORCHARD
+    // =========================================================================
+    function createProceduralFruitBuilders() {
+      // Shared realistic PBR materials
+      const strawberrySkinMat = new THREE.MeshPhysicalMaterial({
+        color: 0xD91636,
+        emissive: 0x240208,
+        roughness: 0.24,
+        metalness: 0.05,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.16,
+      });
+
+      const goldenSeedMat = new THREE.MeshStandardMaterial({
+        color: 0xF7DF8B,
+        roughness: 0.3,
+        metalness: 0.65,
+      });
+
+      const leafGreenMat = new THREE.MeshStandardMaterial({
+        color: 0x247A38,
+        roughness: 0.45,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+      });
+
+      const brightLeafMat = new THREE.MeshStandardMaterial({
+        color: 0x389E48,
+        roughness: 0.4,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+      });
+
+      const stemWoodMat = new THREE.MeshStandardMaterial({
+        color: 0x4A2E16,
+        roughness: 0.8,
+      });
+
+      // Procedural canvas texture for Alphonso Mango blush & Orange peel
+      function createMangoTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 256, 256);
+        grad.addColorStop(0, '#E11D48');
+        grad.addColorStop(0.38, '#F97316');
+        grad.addColorStop(0.75, '#FACC15');
+        grad.addColorStop(1, '#EAB308');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 256);
+        const tex = new THREE.CanvasTexture(canvas);
+        return tex;
+      }
+
+      function createDragonSliceTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        // Outer magenta rind
+        ctx.fillStyle = '#BE185D';
+        ctx.fillRect(0, 0, 256, 256);
+        // Inner ruby-magenta flesh circle
+        ctx.beginPath();
+        ctx.arc(128, 128, 112, 0, Math.PI * 2);
+        ctx.fillStyle = '#9D174D';
+        ctx.fill();
+        // Tiny black & gold seeds
+        for (let i = 0; i < 85; i++) {
+          const r = Math.random() * 96;
+          const a = Math.random() * Math.PI * 2;
+          const x = 128 + Math.cos(a) * r;
+          const y = 128 + Math.sin(a) * r;
+          ctx.beginPath();
+          ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = i % 4 === 0 ? '#F7DF8B' : '#18181B';
+          ctx.fill();
+        }
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      function createKiwiSliceTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#65A30D';
+        ctx.fillRect(0, 0, 256, 256);
+        // Pale core
+        ctx.beginPath();
+        ctx.arc(128, 128, 36, 0, Math.PI * 2);
+        ctx.fillStyle = '#ECFCCB';
+        ctx.fill();
+        // Ring of dark seeds
+        for (let i = 0; i < 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          const r = 52 + (i % 2) * 10;
+          ctx.beginPath();
+          ctx.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = '#1C1917';
+          ctx.fill();
+        }
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      const mangoMat = new THREE.MeshPhysicalMaterial({
+        map: createMangoTexture(),
+        roughness: 0.28,
+        metalness: 0.04,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.22,
+      });
+
+      const orangeMat = new THREE.MeshPhysicalMaterial({
+        color: 0xF97316,
+        roughness: 0.42,
+        metalness: 0.02,
+        clearcoat: 0.4,
+      });
+
+      const blueberryMat = new THREE.MeshPhysicalMaterial({
+        color: 0x2E3A78,
+        roughness: 0.48,
+        metalness: 0.08,
+        clearcoat: 0.3,
+      });
+
+      const cherryMat = new THREE.MeshPhysicalMaterial({
+        color: 0x991B1B,
+        roughness: 0.14,
+        metalness: 0.05,
+        clearcoat: 0.95,
+        clearcoatRoughness: 0.08,
+      });
+
+      const dragonSliceMat = new THREE.MeshStandardMaterial({
+        map: createDragonSliceTexture(),
+        roughness: 0.35,
+      });
+
+      const dragonRindMat = new THREE.MeshStandardMaterial({
+        color: 0xDB2777,
+        roughness: 0.45,
+      });
+
+      const kiwiSliceMat = new THREE.MeshStandardMaterial({
+        map: createKiwiSliceTexture(),
+        roughness: 0.4,
+      });
+
+      const kiwiSkinMat = new THREE.MeshStandardMaterial({
+        color: 0x713F12,
+        roughness: 0.85,
+      });
+
+      // Builder 1: Glossy 3D Strawberry with Golden Seeds & Leafy Crown
+      function buildStrawberry(scale = 1) {
+        const group = new THREE.Group();
+        const bodyGeo = new THREE.SphereGeometry(0.85, 28, 24);
+        const pos = bodyGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          let x = pos.getX(i);
+          let y = pos.getY(i);
+          let z = pos.getZ(i);
+          // Taper bottom into strawberry tip & broaden shoulders
+          const normalizedY = (y + 0.85) / 1.7; // 0 at bottom, 1 at top
+          const taper = 0.22 + Math.sin(normalizedY * Math.PI * 0.72) * 0.95;
+          x *= taper;
+          z *= taper;
+          y *= 1.18;
+          pos.setXYZ(i, x, y, z);
+        }
+        bodyGeo.computeVertexNormals();
+        const berryMesh = new THREE.Mesh(bodyGeo, strawberrySkinMat);
+        group.add(berryMesh);
+
+        // Tiny golden seeds embedded on surface
+        const seedGeo = new THREE.SphereGeometry(0.028, 6, 6);
+        for (let ring = 0; ring < 5; ring++) {
+          const v = 0.2 + ring * 0.15;
+          const y = (v - 0.5) * 1.85;
+          const r = (0.22 + Math.sin(v * Math.PI * 0.72) * 0.95) * 0.84;
+          const count = 8 + ring * 2;
+          for (let s = 0; s < count; s++) {
+            const theta = (s / count) * Math.PI * 2 + ring * 0.4;
+            const seed = new THREE.Mesh(seedGeo, goldenSeedMat);
+            seed.position.set(Math.cos(theta) * r, y, Math.sin(theta) * r);
+            group.add(seed);
+          }
+        }
+
+        // Green leafy crown (calyx) + stem
+        const leafGeo = new THREE.ConeGeometry(0.22, 0.55, 4);
+        for (let l = 0; l < 6; l++) {
+          const angle = (l / 6) * Math.PI * 2;
+          const leaf = new THREE.Mesh(leafGeo, leafGreenMat);
+          leaf.position.set(Math.cos(angle) * 0.28, 0.95, Math.sin(angle) * 0.28);
+          leaf.rotation.z = -Math.cos(angle) * 1.15;
+          leaf.rotation.x = Math.sin(angle) * 1.15;
+          group.add(leaf);
+        }
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, 0.35, 8), brightLeafMat);
+        stem.position.y = 1.12;
+        stem.rotation.z = 0.2;
+        group.add(stem);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      // Builder 2: Ripe Alphonso Mango with Leaf
+      function buildMango(scale = 1) {
+        const group = new THREE.Group();
+        const geo = new THREE.SphereGeometry(0.95, 28, 24);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          let x = pos.getX(i);
+          let y = pos.getY(i);
+          let z = pos.getZ(i);
+          // Kidney/mango curve
+          x = x * 0.82 + Math.sin(y * 1.4) * 0.16;
+          y = y * 1.28;
+          z = z * 0.74;
+          pos.setXYZ(i, x, y, z);
+        }
+        geo.computeVertexNormals();
+        const mangoMesh = new THREE.Mesh(geo, mangoMat);
+        group.add(mangoMesh);
+
+        // Stem + long mango leaf
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.28, 8), stemWoodMat);
+        stem.position.set(0.08, 1.22, 0);
+        group.add(stem);
+
+        const leafGeo = new THREE.SphereGeometry(0.35, 12, 8);
+        leafGeo.scale(1.4, 0.12, 0.45);
+        const leaf = new THREE.Mesh(leafGeo, brightLeafMat);
+        leaf.position.set(0.45, 1.24, 0.08);
+        leaf.rotation.z = -0.35;
+        group.add(leaf);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      // Builder 3: Halved Dragon Fruit Medallion
+      function buildDragonSlice(scale = 1) {
+        const group = new THREE.Group();
+        const discGeo = new THREE.CylinderGeometry(1.05, 0.95, 0.28, 32);
+        const disc = new THREE.Mesh(discGeo, [dragonRindMat, dragonSliceMat, dragonSliceMat]);
+        disc.rotation.x = Math.PI * 0.5;
+        group.add(disc);
+
+        // Green-tipped dragon scales around rim
+        const scaleGeo = new THREE.ConeGeometry(0.14, 0.42, 4);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const fin = new THREE.Mesh(scaleGeo, brightLeafMat);
+          fin.position.set(Math.cos(a) * 1.06, Math.sin(a) * 1.06, 0);
+          fin.rotation.z = a - Math.PI * 0.5;
+          group.add(fin);
+        }
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      // Builder 4: Nagpur Mandarin Orange with Green Leaf
+      function buildOrange(scale = 1) {
+        const group = new THREE.Group();
+        const geo = new THREE.SphereGeometry(0.68, 22, 18);
+        geo.scale(1.06, 0.92, 1.06);
+        const orange = new THREE.Mesh(geo, orangeMat);
+        group.add(orange);
+
+        const calyx = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.04, 0.08, 6), leafGreenMat);
+        calyx.position.y = 0.62;
+        group.add(calyx);
+
+        const leafGeo = new THREE.SphereGeometry(0.28, 10, 8);
+        leafGeo.scale(1.3, 0.12, 0.5);
+        const leaf = new THREE.Mesh(leafGeo, brightLeafMat);
+        leaf.position.set(0.28, 0.66, 0);
+        leaf.rotation.z = -0.3;
+        group.add(leaf);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      // Builder 5: Fresh Kiwi Slice Wheel
+      function buildKiwiSlice(scale = 1) {
+        const group = new THREE.Group();
+        const geo = new THREE.CylinderGeometry(0.62, 0.62, 0.16, 26);
+        const mesh = new THREE.Mesh(geo, [kiwiSkinMat, kiwiSliceMat, kiwiSliceMat]);
+        mesh.rotation.x = Math.PI * 0.5;
+        group.add(mesh);
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      // Builder 6: Twin Glossy Cherries on Curved Stems
+      function buildCherries(scale = 1) {
+        const group = new THREE.Group();
+        const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 16), cherryMat);
+        c1.position.set(-0.28, -0.25, 0);
+        const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.30, 18, 16), cherryMat);
+        c2.position.set(0.28, -0.32, 0.08);
+        group.add(c1, c2);
+
+        const s1 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.85, 6), brightLeafMat);
+        s1.position.set(-0.14, 0.16, 0);
+        s1.rotation.z = -0.32;
+        const s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.88, 6), brightLeafMat);
+        s2.position.set(0.14, 0.12, 0.04);
+        s2.rotation.z = 0.32;
+        group.add(s1, s2);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      // Builder 7: Plump Blueberry with Crown
+      function buildBlueberry(scale = 1) {
+        const group = new THREE.Group();
+        const berry = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 14), blueberryMat);
+        berry.scale.set(1.08, 0.9, 1.08);
+        group.add(berry);
+        const crown = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.03, 6, 8), blueberryMat);
+        crown.rotation.x = Math.PI * 0.5;
+        crown.position.y = 0.28;
+        group.add(crown);
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      return {
+        buildStrawberry,
+        buildMango,
+        buildDragonSlice,
+        buildOrange,
+        buildKiwiSlice,
+        buildCherries,
+        buildBlueberry
+      };
+    }
+
+    function initThreeJS() {
+      const container = document.getElementById('webgl-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0B0B0C, 0.036);
+
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 11.5);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      container.appendChild(renderer.domElement);
+
+      // Appetizing Warm Studio & Golden Rim Lighting
+      const ambientLight = new THREE.AmbientLight(0xFFF8EB, 0.72);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xFFF3D1, 2.1);
+      keyLight.position.set(6, 8, 8);
+      scene.add(keyLight);
+
+      const goldRimLight = new THREE.PointLight(0xD4AF37, 2.4, 28);
+      goldRimLight.position.set(-6, -3, 6);
+      scene.add(goldRimLight);
+
+      const topFillLight = new THREE.DirectionalLight(0xFFE4E6, 0.9);
+      topFillLight.position.set(-4, 7, -4);
+      scene.add(topFillLight);
+
+      const builders = createProceduralFruitBuilders();
+
+      // =====================================================================
+      // HERO CENTERPIECE: Appetizing 3D Fresh Fruit Harvest Cluster
+      // (Glossy Strawberry + Ripe Alphonso Mango + Ruby Dragon Fruit Slice)
+      // =====================================================================
+      const fruitClusterGroup = new THREE.Group();
+      fruitClusterGroup.position.set(2.4, 0.1, 0);
+      scene.add(fruitClusterGroup);
+
+      const heroStrawberry = builders.buildStrawberry(1.22);
+      heroStrawberry.position.set(-0.75, 0.55, 0.65);
+      heroStrawberry.rotation.set(0.25, 0.4, -0.28);
+      fruitClusterGroup.add(heroStrawberry);
+
+      const heroMango = builders.buildMango(1.18);
+      heroMango.position.set(0.85, 0.15, -0.15);
+      heroMango.rotation.set(-0.18, -0.5, 0.35);
+      fruitClusterGroup.add(heroMango);
+
+      const heroDragon = builders.buildDragonSlice(1.12);
+      heroDragon.position.set(-0.05, -0.95, 0.35);
+      heroDragon.rotation.set(-0.35, 0.25, 0.15);
+      fruitClusterGroup.add(heroDragon);
+
+      const heroOrange = builders.buildOrange(0.88);
+      heroOrange.position.set(0.75, -0.95, -0.65);
+      fruitClusterGroup.add(heroOrange);
+
+      // =====================================================================
+      // FLOATING BACKGROUND FRESH FRUITS (Replaces abstract dust/rings)
+      // =====================================================================
+      const floatingFruits = [];
+      const fruitTypes = [
+        () => builders.buildOrange(0.52),
+        () => builders.buildStrawberry(0.55),
+        () => builders.buildKiwiSlice(0.62),
+        () => builders.buildCherries(0.68),
+        () => builders.buildBlueberry(0.65),
+        () => builders.buildMango(0.45),
+        () => builders.buildDragonSlice(0.48),
+      ];
+
+      const totalFloating = 26;
+      for (let i = 0; i < totalFloating; i++) {
+        const buildFn = fruitTypes[i % fruitTypes.length];
+        const fruitMesh = buildFn();
+
+        // Distribute organically in 3D space around the viewport
+        const x = (Math.random() - 0.5) * 20;
+        const y = (Math.random() - 0.5) * 15;
+        const z = -2.2 - Math.random() * 8.5;
+
+        fruitMesh.position.set(x, y, z);
+        fruitMesh.rotation.set(
+          Math.random() * Math.PI * 2,
+          Math.random() * Math.PI * 2,
+          Math.random() * Math.PI * 2
+        );
+
+        fruitMesh.userData = {
+          baseX: x,
+          baseY: y,
+          baseZ: z,
+          rotSpeedX: (Math.random() - 0.5) * 0.014,
+          rotSpeedY: (Math.random() - 0.5) * 0.016,
+          floatSpeed: 0.5 + Math.random() * 0.7,
+          floatPhase: Math.random() * Math.PI * 2,
+          parallaxFactor: 0.6 + Math.random() * 0.9
+        };
+
+        scene.add(fruitMesh);
+        floatingFruits.push(fruitMesh);
+      }
+
+      // Mouse & Scroll Choreography State
+      let mouseX = 0;
+      let mouseY = 0;
+      let targetScrollProgress = 0;
+      let currentScrollProgress = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+      }, { passive: true });
+
+      window.addEventListener('scroll', () => {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        targetScrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        updateChapterDots(targetScrollProgress);
+      }, { passive: true });
+
+      function updateChapterDots(progress) {
+        const chapterIdx = Math.min(4, Math.floor(progress * 4.99));
+        document.querySelectorAll('.scroll-chapter-dot').forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === chapterIdx);
+        });
+      }
+
+      // Responsive Resize Handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Animation Loop
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+
+        // Smooth lerp scroll interpolation
+        currentScrollProgress += (targetScrollProgress - currentScrollProgress) * 0.065;
+
+        // Scroll-choreographed 3D positioning of the main Fresh Fruit Cluster across chapters
+        const isMobile = window.innerWidth < 1024;
+        const baseSpread = isMobile ? 0.35 : 2.55;
+        const targetX = Math.cos(currentScrollProgress * Math.PI * 2.1) * baseSpread;
+        const targetY = Math.sin(currentScrollProgress * Math.PI * 1.5) * 0.5;
+        const targetZ = -Math.sin(currentScrollProgress * Math.PI) * 1.8;
+
+        fruitClusterGroup.position.x += (targetX + mouseX * 0.45 - fruitClusterGroup.position.x) * 0.06;
+        fruitClusterGroup.position.y += (targetY + mouseY * 0.35 - fruitClusterGroup.position.y) * 0.06;
+        fruitClusterGroup.position.z += (targetZ - fruitClusterGroup.position.z) * 0.06;
+
+        // Gentle orbital rotation of the main fruit cluster driven by time + scroll
+        fruitClusterGroup.rotation.y = elapsed * 0.22 + currentScrollProgress * Math.PI * 2.4;
+        fruitClusterGroup.rotation.x = Math.sin(elapsed * 0.35) * 0.14 + currentScrollProgress * 0.6;
+
+        // Subtle individual bobbing on the hero fruits
+        heroStrawberry.position.y = 0.55 + Math.sin(elapsed * 1.4) * 0.08;
+        heroMango.position.y = 0.15 + Math.cos(elapsed * 1.2) * 0.08;
+        heroDragon.position.y = -0.95 + Math.sin(elapsed * 1.3 + 1.0) * 0.07;
+
+        // Animate all floating background fresh fruits with scroll drift & tumble
+        floatingFruits.forEach((fruit) => {
+          const d = fruit.userData;
+          fruit.rotation.x += d.rotSpeedX;
+          fruit.rotation.y += d.rotSpeedY;
+
+          // Vertical scroll drift wrapping seamlessly so fresh fruits always fill the background
+          const scrollOffset = currentScrollProgress * 14 * d.parallaxFactor;
+          let newY = ((d.baseY + scrollOffset + 8) % 16) - 8;
+          newY += Math.sin(elapsed * d.floatSpeed + d.floatPhase) * 0.25;
+
+          fruit.position.y = newY;
+          fruit.position.x = d.baseX + Math.cos(elapsed * 0.5 + d.floatPhase) * 0.2 + mouseX * 0.35 * d.parallaxFactor;
+        });
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderProducts('all');
+      renderCrateConfigurator();
+      renderCart();
+      initThreeJS();
+    });
+  </script>
+</body>
+</html>
