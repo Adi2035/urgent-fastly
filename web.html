@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat-Pot – Samosa, Vada and Chaat</title>
+<meta name="claude:search" content="A cinematic scroll-driven 3D website for Chat-Pot, an Indian snack shop. A brass pot of hot oil with floating samosas that the camera dives into, then 3D samosa, vada, chaat bowl and chilli models on red, golden and brown panels. Built with Three.js. Inspired by a 3D coffee brand site called Bruna.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fbf0d6;--brown:#3b1a0c;--red:#b3201b;--gold:#e9a935;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--cream);color:var(--brown);font-family:"Bricolage Grotesque",system-ui,sans-serif;overflow-x:hidden}
+#gl{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100svh;z-index:1;pointer-events:none;display:none}
+#loader{position:fixed;inset:0;z-index:50;background:var(--cream);display:grid;place-items:center}
+#loader i{position:absolute;width:14px;height:22px;border-radius:50%;background:var(--red);top:50%;left:50%;transform-origin:0 0}
+.hero{position:relative;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 80%,#7a2410,#2a0a06 70%)}
+.bar{position:absolute;top:0;left:0;right:0;z-index:2;background:var(--cream);padding:.4rem 3vw}
+.bar h1{font-size:clamp(3rem,16vw,13rem);font-weight:800;line-height:.9;letter-spacing:-.04em;color:var(--red)}
+.tag{position:absolute;z-index:2;left:3vw;bottom:5vh;color:var(--cream);font-weight:300;font-size:clamp(1rem,2vw,1.3rem);max-width:24ch}
+.statement{min-height:100vh;display:grid;place-items:center;padding:12vh 6vw;position:relative;z-index:3;background:var(--cream)}
+.statement p{font-size:clamp(1.8rem,5vw,4rem);font-weight:800;line-height:1.08;letter-spacing:-.02em;max-width:22ch}
+.statement span{opacity:.15}
+.flav{position:relative;height:100vh;height:100svh;overflow:hidden;background:#b3201b;color:var(--cream)}
+.panel{position:absolute;inset:0;z-index:2;display:flex;align-items:center;padding:8vh 6vw;opacity:0}
+.panel:first-child{opacity:1}
+.panel h2{font-size:clamp(4rem,15vw,12rem);font-weight:800;letter-spacing:-.04em;line-height:.9}
+.panel p{margin-top:1.2rem;font-weight:300;font-size:clamp(1rem,2vw,1.4rem);max-width:28ch;line-height:1.4}
+.eyebrow{font-weight:500;margin-bottom:.8rem}
+footer{padding:14vh 6vw;position:relative;z-index:3;background:var(--cream)}
+footer h3{font-size:clamp(2.2rem,7vw,5.5rem);font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--red)}
+footer p{margin-top:1rem;font-weight:300;font-size:1.2rem}
+footer a{display:inline-block;margin-top:1.5rem;padding:.9rem 1.6rem;background:var(--red);color:var(--cream);text-decoration:none;font-weight:500;border-radius:99px}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(max-width:700px){.panel{align-items:flex-end;padding-bottom:9vh}}
+@media(prefers-reduced-motion:reduce){.statement span{opacity:1}#loader{display:none}}
+</style>
+</head>
+<body>
+<div id="loader" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="hero" id="hero">
+<div class="bar"><h1>CHAT-POT</h1></div>
+<p class="tag" id="tag">Samosa, vada and chaat, hot from the pot.</p>
+</header>
+
+<section class="statement" id="statement">
+<p id="stmt">Good snacks are loud. The crack of a samosa, the steam off a vada, the heat that finds you a second late. Come hungry.</p>
+</section>
+
+<section class="flav" id="flav" aria-label="Our menu">
+<div class="panel"><div><div class="eyebrow">Our menu</div><h2>Samosa</h2><p>Crisp golden pastry, spiced potato and peas inside. Served with green and tamarind chutney.</p></div></div>
+<div class="panel"><div><div class="eyebrow">Our menu</div><h2>Vada</h2><p>Medu vada with a crunchy shell and a soft centre, plus vada pav for the rush hour.</p></div></div>
+<div class="panel"><div><div class="eyebrow">Our menu</div><h2>Chaat</h2><p>Pani puri, sev puri, bhel, papdi chaat and dahi puri. Pick your bowl.</p></div></div>
+<div class="panel"><div><div class="eyebrow">Our menu</div><h2>Spicy</h2><p>Mirchi bajji, masala sev, hot aloo tikki. Ask for it extra hot, we dare you.</p></div></div>
+</section>
+
+<footer>
+<h3>Hungry already?</h3>
+<p>Open 10 am to 10 pm. Replace this with your address and phone number.</p>
+<a href="https://wa.me/910000000000">Order on WhatsApp</a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+const L=document.getElementById("loader");
+for(let i=0;i<10;i++){const d=document.createElement("i");d.style.transform="rotate("+i*36+"deg) translate(-7px,-52px)";L.appendChild(d)}
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sm=document.getElementById("stmt");
+sm.innerHTML=sm.textContent.split(" ").map(w=>"<span>"+w+"</span>").join(" ");
+
+let ok=true,renderer;
+const canvas=document.getElementById("gl");
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){ok=false}
+const C={z:9,y:3.4,ly:.2},S=[{v:1},{v:0},{v:0},{v:0}];
+if(ok){
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);
+
+// environment from emissive panels for reflections
+const envS=new THREE.Scene();
+[[0,7,0,7,.2,7,"#fff1cf",.7],[-6,2,1,.2,5,5,"#ffc078",.5],[6,2,-1,.2,5,5,"#e84b2f",.3],[0,2,-7,8,5,.2,"#ffd98a",.4]].forEach(([x,y,z,w,h,d,c,i])=>{
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i)}));m.position.set(x,y,z);envS.add(m)});
+envS.background=new THREE.Color("#2a0f08");
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(envS,.04).texture;
+
+scene.add(new THREE.HemisphereLight("#ffd9a0","#3a1208",.22));
+const key=new THREE.DirectionalLight("#ffe2b0",.8);key.position.set(4,8,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5});key.shadow.bias=-.0005;scene.add(key);
+const rim=new THREE.PointLight("#ff4a1c",4,20);rim.position.set(-4,2,-3);scene.add(rim);
+
+function noise(n,c1,c2){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.fillStyle=c1;x.fillRect(0,0,256,256);
+ for(let i=0;i<n;i++){x.fillStyle=Math.random()<.5?c2:"#000";x.globalAlpha=Math.random()*.5;x.beginPath();x.arc(Math.random()*256,Math.random()*256,Math.random()*3+.5,0,7);x.fill()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t}
+const bump=noise(1000,"#888","#fff");
+const crust=(col,rough)=>new THREE.MeshPhysicalMaterial({color:col,roughness:rough,bumpMap:bump,bumpScale:.012,clearcoat:.1,clearcoatRoughness:.65});
+const sh=m=>{m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});return m};
+
+function samosa(){const s=new THREE.Shape();s.moveTo(0,.95);s.quadraticCurveTo(.1,.85,.85,-.6);s.quadraticCurveTo(0,-.72,-.85,-.6);s.quadraticCurveTo(-.1,.85,0,.95);
+ const g=new THREE.Group(),geo=new THREE.ExtrudeGeometry(s,{depth:.35,bevelEnabled:true,bevelThickness:.16,bevelSize:.14,bevelSegments:8,curveSegments:20});geo.center();
+ g.add(new THREE.Mesh(geo,crust("#b8751b",.7)));
+ const fold=new THREE.CatmullRomCurve3([[-.5,-.46,.19],[-.28,-.3,.19],[0,-.24,.19],[.28,-.3,.19],[.5,-.46,.19]].map(p=>new THREE.Vector3(...p)));
+ g.add(new THREE.Mesh(new THREE.TubeGeometry(fold,24,.025,8,false),new THREE.MeshStandardMaterial({color:"#f0bd62",roughness:.72})));
+ const blisterMat=new THREE.MeshStandardMaterial({color:"#e5a944",roughness:.68});
+ [[-.35,.15,.035],[-.1,.48,.03],[.28,.19,.04],[.08,-.05,.026],[-.42,-.33,.03],[.38,-.3,.035]].forEach(([x,y,r])=>{
+  const b=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),blisterMat);b.position.set(x,y,.19);b.scale.set(1,.8,.25);g.add(b)});
+ return sh(g)}
+function vada(){const g=new THREE.Group(),mat=crust("#a95f1b",.72),m=new THREE.Mesh(new THREE.TorusGeometry(.78,.46,56,112),mat);m.scale.z=.8;g.add(m);
+ const crumbMat=new THREE.MeshStandardMaterial({color:"#cc852e",roughness:.78});
+ for(let i=0;i<32;i++){const a=i/32*Math.PI*2,r=.78+(Math.random()-.5)*.12,b=new THREE.Mesh(new THREE.SphereGeometry(.035+Math.random()*.025,10,8),crumbMat);
+  b.position.set(Math.cos(a)*r,Math.sin(a)*r,.46);b.scale.set(1.2,.8,.5);g.add(b)}
+ g.rotation.x=-1.1;return sh(g)}
+function bowl(){const g=new THREE.Group();
+ const pts=[[0,0],[.7,0],[1.05,.25],[1.3,.7],[1.34,.75],[1.26,.75],[1.2,.62],[.98,.3],[0,.22]].map(p=>new THREE.Vector2(p[0],p[1]));
+ g.add(new THREE.Mesh(new THREE.LatheGeometry(pts,64),new THREE.MeshPhysicalMaterial({color:"#5b2c14",roughness:.2,clearcoat:1,side:THREE.DoubleSide})));
+ const d=new THREE.Mesh(new THREE.SphereGeometry(1.15,48,24,0,6.3,0,.5),new THREE.MeshPhysicalMaterial({color:"#fff4dc",roughness:.4}));d.position.y=.05;d.scale.y=.6;g.add(d);
+ const pm=crust("#e2a232",.5);for(let i=0;i<6;i++){const a=i/6*6.28,p=new THREE.Mesh(new THREE.SphereGeometry(.3,24,16),pm);p.position.set(Math.cos(a)*.6,.62,Math.sin(a)*.6);p.scale.y=.8;g.add(p)}
+ const sevMat=new THREE.MeshStandardMaterial({color:"#e5aa4c",roughness:.75}),up=new THREE.Vector3(0,1,0);
+ for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,b=Math.random()*Math.PI*2,r=Math.random()*.5,r2=Math.random()*.5;
+  const start=new THREE.Vector3(Math.cos(a)*r,.69,Math.sin(a)*r),end=new THREE.Vector3(Math.cos(b)*r2,.69+Math.random()*.02,Math.sin(b)*r2),dir=end.clone().sub(start),len=dir.length();
+  const sev=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,len,6),sevMat);sev.position.copy(start).add(end).multiplyScalar(.5);sev.quaternion.setFromUnitVectors(up,dir.normalize());g.add(sev)}
+ [["#b3201b",.07],["#3f9b4a",.06]].forEach(([c,r],k)=>{for(let i=0;i<14;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),new THREE.MeshStandardMaterial({color:c,roughness:.4}));
+  const a=Math.random()*6.28,q=Math.random()*.8;b.position.set(Math.cos(a)*q,.5+Math.random()*.3,Math.sin(a)*q);g.add(b)}});
+ return sh(g)}
+function chilli(){const g=new THREE.Group(),cu=new THREE.CatmullRomCurve3([[-1,1.1,0],[-.5,.5,.1],[0,-.2,0],[.5,-.9,-.1],[1,-1.35,0]].map(p=>new THREE.Vector3(...p)));
+ const tg=new THREE.TubeGeometry(cu,48,.3,20,false),pos=tg.attributes.position;
+ for(let i=0;i<=48;i++){const c=cu.getPoint(i/48),k=Math.pow(1-i/48,.8)*.95+.08;for(let j=0;j<=20;j++){const idx=i*21+j;
+  pos.setXYZ(idx,c.x+(pos.getX(idx)-c.x)*k,c.y+(pos.getY(idx)-c.y)*k,c.z+(pos.getZ(idx)-c.z)*k)}}
+ tg.computeVertexNormals();g.add(new THREE.Mesh(tg,new THREE.MeshPhysicalMaterial({color:"#d4140a",roughness:.18,clearcoat:1})));
+ const st=new THREE.Mesh(new THREE.CylinderGeometry(.1,.16,.5,12),new THREE.MeshStandardMaterial({color:"#2f7a3b",roughness:.6}));st.position.set(-1.12,1.3,0);st.rotation.z=.6;g.add(st);return sh(g)}
+
+// hero: brass pot
+const pot=new THREE.Group();
+const prof=[[0,0],[.9,0],[1.4,.3],[1.7,.8],[1.75,1],[1.66,1],[1.62,.82],[1.34,.36],[0,.28]].map(p=>new THREE.Vector2(p[0],p[1]));
+pot.add(new THREE.Mesh(new THREE.LatheGeometry(prof,72),new THREE.MeshPhysicalMaterial({color:"#c98a2a",metalness:1,roughness:.22,side:THREE.DoubleSide})));
+[-1,1].forEach(s=>{const h=new THREE.Mesh(new THREE.TorusGeometry(.22,.06,12,24),new THREE.MeshStandardMaterial({color:"#a8701c",metalness:1,roughness:.3}));h.position.set(s*1.78,.92,0);h.rotation.y=1.57;pot.add(h)});
+const oil=new THREE.Mesh(new THREE.CircleGeometry(1.52,64),new THREE.MeshPhysicalMaterial({color:"#6b2a05",roughness:.05,clearcoat:1,metalness:.2}));oil.rotation.x=-1.57;oil.position.y=.7;pot.add(oil);
+const sams=[];for(let i=0;i<5;i++){const s=samosa();s.scale.setScalar(.42);const a=i/5*6.28;s.userData={a,r:i?.8:0};s.position.set(Math.cos(a)*s.userData.r,.82,Math.sin(a)*s.userData.r);s.rotation.set(1.4,0,Math.random()*3);sams.push(s);pot.add(s)}
+const ground=new THREE.Mesh(new THREE.CircleGeometry(12,48),new THREE.ShadowMaterial({opacity:.35}));ground.rotation.x=-1.57;ground.position.y=-.01;ground.receiveShadow=true;pot.add(ground);
+sh(pot);pot.position.y=-.5;scene.add(pot);
+// steam
+const sc=document.createElement("canvas");sc.width=sc.height=64;const sx=sc.getContext("2d"),gr=sx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,"rgba(255,240,220,.55)");gr.addColorStop(1,"rgba(255,240,220,0)");sx.fillStyle=gr;sx.fillRect(0,0,64,64);
+const stex=new THREE.CanvasTexture(sc),steam=[];for(let i=0;i<16;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:stex,transparent:true,depthWrite:false}));sp.userData={o:Math.random(),x:(Math.random()-.5)*2.2,z:(Math.random()-.5)*2.2};pot.add(sp);steam.push(sp)}
+
+// showcase items
+const items=new THREE.Group();scene.add(items);
+const list=[samosa(),vada(),bowl(),chilli()],base=[1.1,1.05,1,1.05];
+list.forEach(o=>items.add(o));
+const floor=new THREE.Mesh(new THREE.CircleGeometry(4,48),new THREE.ShadowMaterial({opacity:.3}));floor.rotation.x=-1.57;floor.position.y=-1.5;floor.receiveShadow=true;items.add(floor);
+
+const hero=document.getElementById("hero"),flav=document.getElementById("flav");
+function size(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener("resize",size);size();
+const clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);
+ const hr=hero.getBoundingClientRect(),fr=flav.getBoundingClientRect(),hv=hr.bottom>0&&hr.top<innerHeight,fv=!hv&&fr.bottom>0&&fr.top<innerHeight;
+ if(!hv&&!fv){canvas.style.display="none";return}
+ canvas.style.display="block";canvas.style.transform="translateY("+(hv?hr.top:fr.top)+"px)";
+ const t=clock.getElapsedTime(),narrow=innerWidth<700;
+ pot.visible=hv;items.visible=fv;
+ if(hv){cam.position.set(0,C.y,C.z);cam.lookAt(0,C.ly,0);pot.rotation.y=t*.15;
+  sams.forEach((s,i)=>{const u=s.userData;s.position.y=.8+Math.sin(t*1.6+i)*.05;s.rotation.z+=.003;const a=u.a+t*.12;s.position.x=Math.cos(a)*u.r;s.position.z=Math.sin(a)*u.r});
+  steam.forEach(sp=>{const u=sp.userData,k=(t*.18+u.o)%1;sp.position.set(u.x*(.6+k),1+k*3,u.z*(.6+k));sp.scale.setScalar(1+k*2.4);sp.material.opacity=Math.sin(k*3.14)*.6})}
+ if(fv){cam.position.set(0,.6,narrow?8.5:8.2);cam.lookAt(0,0,0);items.position.set(narrow?0:2.05,narrow?1.5:0,0);
+  list.forEach((o,i)=>{const v=S[i].v;o.visible=v>.01;o.scale.setScalar(Math.max(v,.001)*base[i]*(narrow?.7:1));o.rotation.y=Math.sin(t*.32)*.3+(1-v)*.3;if(i==0||i==1)o.position.y=Math.sin(t*1.5)*.08})}
+ renderer.render(scene,cam)})();
+}
+
+if(!reduce&&window.gsap){
+ gsap.registerPlugin(ScrollTrigger);
+ gsap.to("#loader i",{rotation:"+=360",duration:1.4,ease:"none",repeat:-1,transformOrigin:"0 0"});
+ gsap.to(L,{opacity:0,delay:1.3,duration:.6,onComplete:()=>L.remove()});
+ const h=gsap.timeline({scrollTrigger:{trigger:"#hero",start:"top top",end:"+=2400",scrub:1,pin:true}});
+ h.to(".bar,#tag",{yPercent:-120,opacity:0,duration:.8},0).to(C,{z:3.1,y:3.3,ly:.55,duration:3,ease:"power2.inOut"},0);
+ gsap.to("#stmt span",{opacity:1,stagger:.1,ease:"none",scrollTrigger:{trigger:"#statement",start:"top 60%",end:"bottom 75%",scrub:true}});
+ const p=document.querySelectorAll(".panel"),cols=["#b3201b","#a86d0c","#5b2c14","#7a0f0a"];
+ const f=gsap.timeline({scrollTrigger:{trigger:"#flav",start:"top top",end:"+=3200",scrub:1,pin:true}});
+ f.to({},{duration:1});
+ for(let i=1;i<4;i++)f.to(p[i-1],{opacity:0,duration:.4}).to(S[i-1],{v:0,duration:.4},"<").to("#flav",{backgroundColor:cols[i],duration:.4},"<").to(p[i],{opacity:1,duration:.4},"<").to(S[i],{v:1,duration:.4},"<").to({},{duration:1});
+}else{L.remove();C.z=6;C.y=3;S[0].v=1}
+</script>
+</body>
+</html>
