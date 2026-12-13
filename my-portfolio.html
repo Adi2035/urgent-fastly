@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aditya Kiran Patil — Engineering Student & Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ink: '#111827',
+            skyTop: '#C4E2FB',
+            skyMid: '#E6F2FC',
+            skyLight: '#F4F9FE',
+            nightTop: '#162542',
+            nightBot: '#0B1221',
+          },
+          boxShadow: {
+            polaroid: '0 22px 45px -12px rgba(15, 23, 42, 0.14), 0 8px 18px -6px rgba(15, 23, 42, 0.06)',
+            polaroidHover: '0 32px 60px -12px rgba(15, 23, 42, 0.22), 0 12px 24px -6px rgba(15, 23, 42, 0.1)',
+            pill: '0 8px 30px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #C4E2FB;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Continuous Sky-to-Midnight Atmospheric Backdrop */
+    .atmosphere-canvas {
+      background: linear-gradient(
+        180deg,
+        #C2E1FB 0%,
+        #DCEEFD 15%,
+        #EDF6FE 34%,
+        #F5FAFF 54%,
+        #E4F0FB 72%,
+        #9BB6D6 81%,
+        #2C4268 86%,
+        #16243E 91%,
+        #0B1221 100%
+      );
+      position: relative;
+    }
+
+    /* Subtle drifting clouds */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(22px) translateY(-6px); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(-24px) translateY(5px); }
+    }
+    @keyframes pulseStar {
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+    @keyframes keySpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .cloud-drift-1 { animation: floatSlow 14s ease-in-out infinite; }
+    .cloud-drift-2 { animation: floatReverse 18s ease-in-out infinite; }
+    .star-twinkle { animation: pulseStar 3.2s ease-in-out infinite; }
+    .keychain-spin {
+      transform-origin: 48px 146px;
+      animation: keySpin 2.6s linear infinite;
+    }
+
+    /* Oversized Hero Display Typography */
+    .hero-wordmark {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.055em;
+      line-height: 0.85;
+      font-size: clamp(4.75rem, 20.5vw, 19.5rem);
+      user-select: none;
+    }
+
+    /* Polaroid Card Styling */
+    .polaroid-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 12px 12px 18px 12px;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-10px) rotate(0deg) scale(1.025) !important;
+      z-index: 25;
+    }
+
+    /* Dashed Flight Path Animation */
+    .flight-dash {
+      stroke-dasharray: 6 7;
+    }
+
+    /* Character Fixed Overlay Stage */
+    #character-stage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    #hero-character-rig {
+      position: absolute;
+      width: 220px;
+      height: 270px;
+      margin-left: -110px;
+      margin-top: -135px;
+      will-change: transform, left, top;
+      transform-origin: 50% 50%;
+    }
+
+    @media (max-width: 768px) {
+      #hero-character-rig {
+        width: 165px;
+        height: 205px;
+        margin-left: -82.5px;
+        margin-top: -102.5px;
+      }
+    }
+
+    /* Smooth pose crossfade */
+    .char-pose {
+      transition: opacity 0.22s ease;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #DCEEFD;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94B8D8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #648EB5;
+    }
+  </style>
+</head>
+<body class="selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- TOP FLOATING GLASSMORPHISM PILL NAVIGATION -->
+  <header class="fixed top-5 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
+    <nav aria-label="Primary Navigation" class="pointer-events-auto flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-white/75 backdrop-blur-md border border-white/80 shadow-pill text-xs sm:text-[13px] font-medium text-slate-600 transition-all duration-300">
+      <a href="#about" class="px-3 py-1.5 rounded-full hover:bg-slate-900/5 hover:text-slate-950 transition-colors flex items-center gap-1.5">
+        <span class="text-[10px] font-semibold text-slate-400">01</span>
+        <span>About</span>
+      </a>
+      <a href="#work" class="px-3 py-1.5 rounded-full hover:bg-slate-900/5 hover:text-slate-950 transition-colors flex items-center gap-1.5">
+        <span class="text-[10px] font-semibold text-slate-400">02</span>
+        <span>Work</span>
+      </a>
+      <a href="#experience" class="hidden sm:flex px-3 py-1.5 rounded-full hover:bg-slate-900/5 hover:text-slate-950 transition-colors items-center gap-1.5">
+        <span class="text-[10px] font-semibold text-slate-400">03</span>
+        <span>Journey</span>
+      </a>
+      <a href="#contact" class="px-3 py-1.5 rounded-full hover:bg-slate-900/5 hover:text-slate-950 transition-colors flex items-center gap-1.5">
+        <span class="text-[10px] font-semibold text-slate-400">04</span>
+        <span>Contact</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- FIXED VIEWPORT SCROLL-CHOREOGRAPHED CHARACTER STAGE -->
+  <div id="character-stage" aria-hidden="true">
+    <div id="hero-character-rig">
+      <!-- POSE 1: SITTING RELAXED IN CHAIR (SPINNING KEYCHAIN) -->
+      <svg id="pose-seated" class="char-pose absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 220 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Soft drop shadow on seat -->
+        <ellipse cx="110" cy="212" rx="46" ry="8" fill="#0F172A" fill-opacity="0.22"/>
+
+        <!-- Left Arm resting on armrest + Spinning Keychain -->
+        <path d="M84 102 C64 114, 54 132, 52 146" stroke="#181A20" stroke-width="19" stroke-linecap="round"/>
+        <path d="M84 102 C64 114, 54 132, 52 146" stroke="#262A34" stroke-width="13" stroke-linecap="round"/>
+        <!-- Hand -->
+        <circle cx="50" cy="147" r="6.5" fill="#C98A63"/>
+        <!-- Spinning Silver Lanyard / Keychain -->
+        <g class="keychain-spin">
+          <line x1="48" y1="146" x2="48" y2="177" stroke="#64748B" stroke-width="2" stroke-dasharray="2 1"/>
+          <circle cx="48" cy="182" r="6.5" stroke="#94A3B8" stroke-width="2.2" fill="#E2E8F0"/>
+          <circle cx="48" cy="182" r="2.5" fill="#475569"/>
+        </g>
+
+        <!-- Right Arm relaxed on right armrest -->
+        <path d="M136 102 C154 115, 162 132, 162 146" stroke="#181A20" stroke-width="19" stroke-linecap="round"/>
+        <path d="M136 102 C154 115, 162 132, 162 146" stroke="#262A34" stroke-width="13" stroke-linecap="round"/>
+        <circle cx="162" cy="148" r="6.5" fill="#C98A63"/>
+
+        <!-- Torso / Oversized Black Streetwear Hoodie & Tech Jacket -->
+        <path d="M82 92 C82 84, 138 84, 138 92 L144 156 C144 163, 76 163, 76 156 Z" fill="#14161B"/>
+        <!-- Jacket Lapels & Center Zipper Detail -->
+        <path d="M110 90 L110 158" stroke="#2E3340" stroke-width="2.2"/>
+        <path d="M96 90 L110 112 L124 90" stroke="#383E4D" stroke-width="2.5" fill="#1E222B"/>
+        <!-- Subtle Gold/Amber Emblem on Chest -->
+        <circle cx="123" cy="116" r="3" fill="#FACC15"/>
+
+        <!-- Legs (Wide Relaxed Stance in Dark Cargo Trousers) -->
+        <!-- Left Leg -->
+        <path d="M93 154 C76 162, 68 184, 71 214" stroke="#111318" stroke-width="22" stroke-linecap="round"/>
+        <path d="M93 154 C76 162, 68 184, 71 214" stroke="#1E222B" stroke-width="15" stroke-linecap="round"/>
+        <!-- Right Leg -->
+        <path d="M127 154 C144 162, 152 184, 149 214" stroke="#111318" stroke-width="22" stroke-linecap="round"/>
+        <path d="M127 154 C144 162, 152 184, 149 214" stroke="#1E222B" stroke-width="15" stroke-linecap="round"/>
+
+        <!-- Signature Bright Yellow Sneakers -->
+        <!-- Left Sneaker -->
+        <g transform="translate(53, 208)">
+          <path d="M4 12 C4 5, 16 2, 26 5 L32 14 C33 17, 30 19, 25 19 L5 19 C2 19, 2 15, 4 12 Z" fill="#FACC15" stroke="#111827" stroke-width="2"/>
+          <path d="M3 16 L31 16" stroke="#FFFFFF" stroke-width="2.5"/>
+          <path d="M14 6 L20 9" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+        <!-- Right Sneaker -->
+        <g transform="translate(135, 208)">
+          <path d="M28 12 C28 5, 16 2, 6 5 L0 14 C-1 17, 2 19, 7 19 L27 19 C30 19, 30 15, 28 12 Z" fill="#FACC15" stroke="#111827" stroke-width="2"/>
+          <path d="M1 16 L29 16" stroke="#FFFFFF" stroke-width="2.5"/>
+          <path d="M18 6 L12 9" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+
+        <!-- Neck & Head -->
+        <rect x="103" y="75" width="14" height="14" rx="5" fill="#C98A63"/>
+        <!-- Face -->
+        <path d="M93 52 C93 38, 127 38, 127 52 C127 68, 120 79, 110 79 C100 79, 93 68, 93 52 Z" fill="#D5966E"/>
+        <!-- Dark Tousled Indian Hair (Wavy Top & Side Locks) -->
+        <path d="M90 54 C88 34, 102 27, 113 29 C125 27, 133 37, 130 55 C129 46, 123 41, 116 42 C109 44, 102 41, 96 45 C93 47, 91 51, 90 54 Z" fill="#12141A"/>
+        <path d="M95 36 C103 26, 121 26, 127 37" stroke="#262B36" stroke-width="2" stroke-linecap="round"/>
+        <!-- Minimalist Dark Glasses / Confident Gaze -->
+        <rect x="97" y="52" width="10" height="6" rx="2" fill="#111827"/>
+        <rect x="113" y="52" width="10" height="6" rx="2" fill="#111827"/>
+        <line x1="107" y1="54.5" x2="113" y2="54.5" stroke="#111827" stroke-width="1.8"/>
+        <!-- Subtle Confident Smirk -->
+        <path d="M106 67 Q110 70 115 66.5" stroke="#7C4A2D" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <!-- POSE 2: DYNAMIC SKYDIVING / GLIDING POSE -->
+      <svg id="pose-flying" class="char-pose opacity-0 absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 220 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Wind speed motion streaks -->
+        <line x1="36" y1="70" x2="22" y2="48" stroke="#64748B" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+        <line x1="184" y1="78" x2="198" y2="54" stroke="#64748B" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+        <line x1="55" y1="190" x2="42" y2="168" stroke="#64748B" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- Outstretched Left Arm (Skydiving balance) -->
+        <path d="M88 98 C66 84, 48 66, 36 52" stroke="#14161B" stroke-width="18" stroke-linecap="round"/>
+        <path d="M88 98 C66 84, 48 66, 36 52" stroke="#262A34" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="34" cy="50" r="6" fill="#C98A63"/>
+
+        <!-- Outstretched Right Arm -->
+        <path d="M132 98 C154 84, 172 68, 184 54" stroke="#14161B" stroke-width="18" stroke-linecap="round"/>
+        <path d="M132 98 C154 84, 172 68, 184 54" stroke="#262A34" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="186" cy="52" r="6" fill="#C98A63"/>
+
+        <!-- Flowing Jacket Tails in the Wind -->
+        <path d="M80 95 L70 156 C86 164, 134 164, 150 156 L140 95 Z" fill="#14161B"/>
+        <path d="M110 92 L110 160" stroke="#333947" stroke-width="2"/>
+        <circle cx="123" cy="114" r="3" fill="#FACC15"/>
+
+        <!-- Dynamic Bent Skydiving Legs -->
+        <!-- Left Leg Bent Back -->
+        <path d="M94 156 C78 176, 66 192, 54 202" stroke="#111318" stroke-width="20" stroke-linecap="round"/>
+        <path d="M94 156 C78 176, 66 192, 54 202" stroke="#1E222B" stroke-width="14" stroke-linecap="round"/>
+        <!-- Right Leg Bent Forward/Down -->
+        <path d="M126 156 C138 178, 144 198, 136 218" stroke="#111318" stroke-width="20" stroke-linecap="round"/>
+        <path d="M126 156 C138 178, 144 198, 136 218" stroke="#1E222B" stroke-width="14" stroke-linecap="round"/>
+
+        <!-- Yellow Sneakers in Mid-Air -->
+        <g transform="translate(34, 196) rotate(-24)">
+          <path d="M2 10 C2 4, 14 2, 24 4 L29 12 C30 15, 27 17, 22 17 L4 17 C1 17, 1 13, 2 10 Z" fill="#FACC15" stroke="#111827" stroke-width="2"/>
+          <path d="M2 14 L28 14" stroke="#FFFFFF" stroke-width="2"/>
+        </g>
+        <g transform="translate(124, 212) rotate(14)">
+          <path d="M2 10 C2 4, 14 2, 24 4 L29 12 C30 15, 27 17, 22 17 L4 17 C1 17, 1 13, 2 10 Z" fill="#FACC15" stroke="#111827" stroke-width="2"/>
+          <path d="M2 14 L28 14" stroke="#FFFFFF" stroke-width="2"/>
+        </g>
+
+        <!-- Head Looking Down Toward Trajectory -->
+        <rect x="103" y="78" width="14" height="14" rx="5" fill="#C98A63"/>
+        <path d="M93 56 C93 42, 127 42, 127 56 C127 72, 120 83, 110 83 C100 83, 93 72, 93 56 Z" fill="#D5966E"/>
+        <!-- Wind-blown Hair -->
+        <path d="M89 56 C86 33, 103 24, 115 27 C127 25, 135 37, 131 56 C129 45, 122 42, 115 44 C107 46, 100 42, 94 47 Z" fill="#12141A"/>
+        <rect x="97" y="57" width="10" height="6" rx="2" fill="#111827"/>
+        <rect x="113" y="57" width="10" height="6" rx="2" fill="#111827"/>
+        <line x1="107" y1="59.5" x2="113" y2="59.5" stroke="#111827" stroke-width="1.8"/>
+        <path d="M107 72 Q110 74.5 114 72" stroke="#7C4A2D" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <!-- POSE 3: SUPERHERO THREE-POINT LANDING CROUCH -->
+      <svg id="pose-landed" class="char-pose opacity-0 absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 220 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Red & Gold Impact Landing Pad / Mat -->
+        <ellipse cx="110" cy="236" rx="64" ry="12" fill="#991B1B" stroke="#FACC15" stroke-width="2"/>
+        <ellipse cx="110" cy="235" rx="48" ry="7" fill="#DC2626" fill-opacity="0.75"/>
+
+        <!-- Left Leg Bent Knee Down -->
+        <path d="M94 176 L72 204 L66 228" stroke="#111318" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M94 176 L72 204 L66 228" stroke="#1E222B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Right Leg Crouched Out -->
+        <path d="M126 176 L152 198 L156 228" stroke="#111318" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M126 176 L152 198 L156 228" stroke="#1E222B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Yellow Sneakers Planted Firmly -->
+        <g transform="translate(50, 222)">
+          <path d="M2 10 C2 4, 15 2, 26 4 L31 13 C32 16, 29 18, 24 18 L4 18 C1 18, 1 14, 2 10 Z" fill="#FACC15" stroke="#111827" stroke-width="2"/>
+          <path d="M2 15 L30 15" stroke="#FFFFFF" stroke-width="2.2"/>
+        </g>
+        <g transform="translate(142, 222)">
+          <path d="M28 10 C28 4, 15 2, 4 4 L-1 13 C-2 16, 1 18, 6 18 L26 18 C29 18, 29 14, 28 10 Z" fill="#FACC15" stroke="#111827" stroke-width="2"/>
+          <path d="M0 15 L28 15" stroke="#FFFFFF" stroke-width="2.2"/>
+        </g>
+
+        <!-- Low Crouched Torso -->
+        <path d="M82 126 C84 118, 136 118, 138 126 L142 182 C142 188, 78 188, 78 182 Z" fill="#14161B"/>
+        <path d="M110 124 L110 184" stroke="#333947" stroke-width="2"/>
+        <circle cx="123" cy="144" r="3" fill="#FACC15"/>
+
+        <!-- Left Arm Bracing on Ground (Three-Point Superhero Pose) -->
+        <path d="M86 132 C84 166, 94 202, 102 230" stroke="#14161B" stroke-width="18" stroke-linecap="round"/>
+        <path d="M86 132 C84 166, 94 202, 102 230" stroke="#262A34" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="103" cy="232" r="7" fill="#C98A63"/>
+
+        <!-- Right Arm Poised Back for Balance -->
+        <path d="M135 132 C154 142, 170 154, 180 162" stroke="#14161B" stroke-width="18" stroke-linecap="round"/>
+        <path d="M135 132 C154 142, 170 154, 180 162" stroke="#262A34" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="182" cy="164" r="6.5" fill="#C98A63"/>
+
+        <!-- Head Looking Up Confidently -->
+        <path d="M93 96 C93 82, 127 82, 127 96 C127 112, 120 123, 110 123 C100 123, 93 112, 93 96 Z" fill="#D5966E"/>
+        <path d="M90 98 C88 78, 102 71, 113 73 C125 71, 133 81, 130 99 C129 90, 123 85, 116 86 C109 88, 102 85, 96 89 Z" fill="#12141A"/>
+        <rect x="97" y="96" width="10" height="6" rx="2" fill="#111827"/>
+        <rect x="113" y="96" width="10" height="6" rx="2" fill="#111827"/>
+        <line x1="107" y1="98.5" x2="113" y2="98.5" stroke="#111827" stroke-width="1.8"/>
+        <path d="M106 111 Q110 114 115 110.5" stroke="#7C4A2D" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- MAIN CONTINUOUS ATMOSPHERE PAGE WRAPPER -->
+  <main class="atmosphere-canvas w-full overflow-hidden">
+
+    <!-- =========================================================
+         HERO SECTION
+    ========================================================== -->
+    <section id="hero" class="relative min-h-screen flex flex-col justify-between pt-24 pb-8 px-5 sm:px-10 lg:px-16">
+      <!-- Layered Soft Vector Clouds in Hero -->
+      <svg class="cloud-drift-1 pointer-events-none absolute top-[18%] -left-16 w-[380px] sm:w-[540px] opacity-85" viewBox="0 0 500 180" fill="none">
+        <path d="M40 150 C15 150, 0 132, 10 112 C18 95, 42 92, 58 98 C68 65, 112 52, 145 72 C168 42, 224 44, 248 76 C276 62, 316 74, 326 102 C354 102, 376 122, 368 148 Z" fill="url(#heroCloudGrad1)"/>
+        <defs>
+          <linearGradient id="heroCloudGrad1" x1="180" y1="45" x2="180" y2="155" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FFFFFF" stop-opacity="0.95"/>
+            <stop offset="1" stop-color="#E6F2FC" stop-opacity="0.35"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <svg class="cloud-drift-2 pointer-events-none absolute bottom-[12%] -right-20 w-[420px] sm:w-[620px] opacity-90" viewBox="0 0 600 200" fill="none">
+        <path d="M60 175 C25 175, 10 150, 26 128 C38 110, 68 108, 86 116 C102 74, 158 58, 198 84 C232 46, 304 48, 336 88 C374 70, 428 84, 442 118 C478 118, 508 144, 496 175 Z" fill="url(#heroCloudGrad2)"/>
+        <defs>
+          <linearGradient id="heroCloudGrad2" x1="250" y1="50" x2="250" y2="180" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FFFFFF" stop-opacity="0.95"/>
+            <stop offset="1" stop-color="#E6F2FC" stop-opacity="0.25"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Top subtle personal identity pill -->
+      <div class="relative z-10 flex justify-center mt-2">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/55 backdrop-blur-sm border border-white/70 text-[11px] font-semibold tracking-wider uppercase text-slate-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          Aditya Kiran Patil • Bengaluru, India
+        </span>
+      </div>
+
+      <!-- Centerpiece: Giant Bold Wordmark + Empty Ergonomic Office Chair Anchor -->
+      <div class="relative z-10 my-auto flex flex-col items-center justify-center">
+        <h1 class="hero-wordmark text-slate-900 text-center tracking-tighter relative z-10">
+          ADITYA
+        </h1>
+
+        <!-- Office Chair Anchor (stays in Hero when character launches out on scroll) -->
+        <div id="hero-chair-anchor" class="relative z-20 -mt-10 sm:-mt-20 md:-mt-24 w-[220px] h-[270px] flex items-center justify-center">
+          <svg class="w-full h-full overflow-visible" viewBox="0 0 220 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Floor Shadow -->
+            <ellipse cx="110" cy="252" rx="48" ry="8" fill="#0F172A" fill-opacity="0.14"/>
+
+            <!-- Ergonomic High-Back Headrest & Backrest -->
+            <rect x="86" y="42" width="48" height="24" rx="10" fill="#181B22" stroke="#2D3340" stroke-width="2"/>
+            <path d="M74 74 C74 64, 146 64, 146 74 L142 162 C142 170, 78 170, 78 162 Z" fill="#14171D" stroke="#2B313E" stroke-width="2.5"/>
+            <!-- Backrest Ribbed Cushion Details -->
+            <rect x="84" y="82" width="52" height="18" rx="6" fill="#1F242E"/>
+            <rect x="84" y="106" width="52" height="20" rx="6" fill="#1F242E"/>
+            <rect x="86" y="132" width="48" height="18" rx="6" fill="#1F242E"/>
+
+            <!-- Left & Right T-Armrests -->
+            <path d="M68 144 H44 C40 144, 38 147, 38 150 C38 153, 40 156, 44 156 H64 V178" stroke="#1E222B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M152 144 H176 C180 144, 182 147, 182 150 C182 153, 180 156, 176 156 H156 V178" stroke="#1E222B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Thick Seat Cushion -->
+            <rect x="64" y="166" width="92" height="18" rx="9" fill="#14171D" stroke="#2F3646" stroke-width="2"/>
+
+            <!-- Hydraulic Gas Cylinder -->
+            <rect x="104" y="184" width="12" height="36" rx="3" fill="#1E222B"/>
+            <rect x="106" y="188" width="4" height="28" rx="1.5" fill="#475569"/>
+
+            <!-- 5-Star Caster Base & Wheels -->
+            <path d="M110 218 L66 242" stroke="#181B22" stroke-width="7" stroke-linecap="round"/>
+            <path d="M110 218 L154 242" stroke="#181B22" stroke-width="7" stroke-linecap="round"/>
+            <path d="M110 218 L110 246" stroke="#181B22" stroke-width="7" stroke-linecap="round"/>
+            <!-- Casters -->
+            <circle cx="64" cy="245" r="5.5" fill="#0F172A" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="110" cy="249" r="5.5" fill="#0F172A" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="156" cy="245" r="5.5" fill="#0F172A" stroke="#475569" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Micro-Tag & Scroll Hint -->
+      <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+        <div class="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-500">
+          01 / ENGINEERING STUDENT &amp; BUILDER
+        </div>
+        <div class="text-[11px] font-medium text-slate-500 flex items-center gap-2">
+          <span>Scroll to launch</span>
+          <span class="inline-block animate-bounce">↓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 01 — ABOUT ME
+    ========================================================== -->
+    <section id="about" class="relative py-28 sm:py-36 px-6 sm:px-10 max-w-6xl mx-auto">
+      <!-- Floating Decorative Left Badge (Microchip / AI Node Card) -->
+      <div class="hidden md:flex absolute left-6 lg:left-10 top-1/2 -translate-y-1/2 w-14 h-14 rounded-2xl bg-white/90 backdrop-blur-md shadow-polaroid border border-white items-center justify-center -rotate-6 hover:rotate-0 transition-transform duration-300" title="Autonomous AI & Agentverse">
+        <svg class="w-7 h-7 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="3"/>
+          <rect x="9" y="9" width="6" height="6" rx="1"/>
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+        </svg>
+      </div>
+
+      <!-- Floating Decorative Right Badge (Browser / Code Card) -->
+      <div class="hidden md:flex absolute right-6 lg:right-10 top-[62%] w-16 h-12 rounded-2xl bg-white/90 backdrop-blur-md shadow-polaroid border border-white flex-col overflow-hidden rotate-6 hover:rotate-0 transition-transform duration-300" title="3D Web & Full-Stack">
+        <div class="h-3.5 bg-amber-300/80 px-2 flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+        </div>
+        <div class="flex-1 flex items-center justify-center text-slate-800 font-mono text-xs font-bold">
+          &lt;/&gt;
+        </div>
+      </div>
+
+      <!-- Centered Editorial About Content -->
+      <div class="relative z-10 max-w-2xl mx-auto text-center">
+        <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-slate-400 mb-4">
+          ABOUT ME
+        </p>
+        <h2 class="font-display font-extrabold text-4xl sm:text-5xl md:text-[3.5rem] text-slate-900 tracking-tight leading-[1.06] mb-7">
+          A life behind<br />the keyboard.
+        </h2>
+        <p class="text-base sm:text-lg md:text-[19px] text-slate-600 leading-relaxed font-normal">
+          I'm <strong class="font-semibold text-slate-900">Aditya Kiran Patil</strong>, an 18-year-old engineering student at Amity University Bangalore (Batch 1) based in Bengaluru, India. I build AI agents on Fetch.ai and Agentverse, design interactive 3D web experiences, and run ventures spanning startups and specialty retail.
+        </p>
+
+        <div class="mt-9">
+          <a href="#work" class="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-slate-500 hover:text-slate-900 transition-colors">
+            <span>See what I've built</span>
+            <span>↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 02 — SELECTED WORK (POLAROID SHOWCASE)
+    ========================================================== -->
+    <section id="work" class="relative py-24 sm:py-32 px-6 sm:px-10 max-w-6xl mx-auto">
+      <!-- Subtle drifting cloud behind cards -->
+      <svg class="cloud-drift-1 pointer-events-none absolute -left-24 top-10 w-[440px] opacity-75" viewBox="0 0 500 180" fill="none">
+        <path d="M40 150 C15 150, 0 132, 10 112 C18 95, 42 92, 58 98 C68 65, 112 52, 145 72 C168 42, 224 44, 248 76 C276 62, 316 74, 326 102 C354 102, 376 122, 368 148 Z" fill="#FFFFFF" fill-opacity="0.7"/>
+      </svg>
+
+      <!-- Header Row: Left Bold Title + Right Muted Caption -->
+      <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 sm:mb-16">
+        <h2 class="font-display font-extrabold text-4xl sm:text-5xl md:text-[3.4rem] text-slate-900 tracking-tight leading-none">
+          Selected work.
+        </h2>
+        <p class="text-sm sm:text-[15px] text-slate-500 max-w-xs md:text-right leading-relaxed">
+          From autonomous Fetch.ai agents to 3D web experiences and digital ventures.
+        </p>
+      </div>
+
+      <!-- Three Tilted Polaroid Cards -->
+      <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10 items-center">
+
+        <!-- CARD 1: FRUITY BADGER -->
+        <article onclick="openProjectModal('fruity-badger')" role="button" tabindex="0" class="polaroid-card shadow-polaroid hover:shadow-polaroidHover cursor-pointer md:-rotate-3 border border-slate-100 group">
+          <!-- Visual Thumbnail -->
+          <div class="relative aspect-[16/11] w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#0F1115] via-[#1C1917] to-[#292218] flex items-center justify-center p-4">
+            <!-- Subtle radial gold glow -->
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(234,179,8,0.28),transparent_68%)]"></div>
+            <!-- Custom Honey Badger Luxury Wax Crest SVG -->
+            <div class="relative z-10 flex flex-col items-center">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-400 to-amber-200 p-[2px] shadow-lg group-hover:scale-105 transition-transform">
+                <div class="w-full h-full rounded-full bg-[#121212] flex items-center justify-center">
+                  <svg class="w-9 h-9 text-amber-400" viewBox="0 0 64 64" fill="none">
+                    <path d="M18 24 C18 14, 46 14, 46 24 L48 38 C48 48, 36 53, 32 53 C28 53, 16 48, 16 38 Z" fill="#1E1B18" stroke="#FBBF24" stroke-width="2.5"/>
+                    <!-- White/Gold Badger Stripes -->
+                    <path d="M23 19 L25 36 M41 19 L39 36" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="26" cy="31" r="2.2" fill="#FBBF24"/>
+                    <circle cx="38" cy="31" r="2.2" fill="#FBBF24"/>
+                    <path d="M29 41 L32 44 L35 41" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="mt-2.5 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-[9px] font-semibold tracking-wider uppercase text-amber-300">Three.js 3D</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-medium text-stone-300">Brix Filter</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Metadata -->
+          <div class="pt-4 px-1.5 flex items-end justify-between">
+            <div>
+              <p class="text-[10px] font-bold tracking-[0.14em] uppercase text-slate-400">
+                3D E-COMMERCE EXPERIENCE
+              </p>
+              <h3 class="font-display font-bold text-lg text-slate-900 mt-0.5">
+                Fruity Badger
+              </h3>
+            </div>
+            <span class="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-slate-900 group-hover:text-white text-slate-600 flex items-center justify-center text-xs transition-colors">
+              →
+            </span>
+          </div>
+        </article>
+
+        <!-- CARD 2: FETCH.AI & SMART AGRI AGENTS -->
+        <article onclick="openProjectModal('fetch-agents')" role="button" tabindex="0" class="polaroid-card shadow-polaroid hover:shadow-polaroidHover cursor-pointer md:rotate-1 md:-translate-y-3 border border-slate-100 group">
+          <!-- Visual Thumbnail (Dark Agentverse Terminal UI) -->
+          <div class="relative aspect-[16/11] w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#0B1120] via-[#111827] to-[#1E1B4B] p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <span class="text-[9px] font-mono text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded">agentverse.ai</span>
+            </div>
+
+            <!-- Multi-agent node diagram -->
+            <div class="my-auto flex items-center justify-center gap-3">
+              <div class="px-2.5 py-2 rounded-lg bg-slate-800/90 border border-emerald-400/40 text-center">
+                <div class="text-[9px] font-mono text-emerald-300 font-semibold">Smart Agri</div>
+                <div class="text-[8px] text-slate-400">uAgent</div>
+              </div>
+              <div class="flex flex-col items-center">
+                <span class="text-[8px] font-mono text-indigo-300">chat_proto</span>
+                <div class="w-8 h-[1.5px] bg-gradient-to-r from-emerald-400 to-sky-400"></div>
+              </div>
+              <div class="px-2.5 py-2 rounded-lg bg-slate-800/90 border border-sky-400/40 text-center">
+                <div class="text-[9px] font-mono text-sky-300 font-semibold">Data Analyst</div>
+                <div class="text-[8px] text-slate-400">uAgent</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[9px] font-mono text-slate-400">
+              <span>Fetch-A-Thon 3.0</span>
+              <span class="text-emerald-400">● Active</span>
+            </div>
+          </div>
+
+          <!-- Card Metadata -->
+          <div class="pt-4 px-1.5 flex items-end justify-between">
+            <div>
+              <p class="text-[10px] font-bold tracking-[0.14em] uppercase text-slate-400">
+                AUTONOMOUS AI SYSTEMS
+              </p>
+              <h3 class="font-display font-bold text-lg text-slate-900 mt-0.5">
+                Fetch.ai &amp; Smart Agri Agents
+              </h3>
+            </div>
+            <span class="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-slate-900 group-hover:text-white text-slate-600 flex items-center justify-center text-xs transition-colors">
+              →
+            </span>
+          </div>
+        </article>
+
+        <!-- CARD 3: BUSINESS AFFAIRS INDIA -->
+        <article onclick="openProjectModal('business-affairs')" role="button" tabindex="0" class="polaroid-card shadow-polaroid hover:shadow-polaroidHover cursor-pointer md:rotate-3 border border-slate-100 group">
+          <!-- Visual Thumbnail (Editorial Startup & VC Media) -->
+          <div class="relative aspect-[16/11] w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1E3A5F] p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-extrabold tracking-wider uppercase">
+                INDIA VC &amp; STARTUPS
+              </span>
+              <span class="text-[10px] font-mono text-slate-300">@businessaffairsindia</span>
+            </div>
+
+            <div class="my-auto">
+              <div class="font-display font-extrabold text-white text-base leading-tight tracking-tight">
+                Decoding India’s Startup Ecosystem &amp; Capital Flows.
+              </div>
+              <div class="mt-2 flex items-center gap-2">
+                <span class="h-1 w-10 rounded-full bg-amber-400"></span>
+                <span class="h-1 w-5 rounded-full bg-sky-400"></span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[9px] text-slate-300 font-medium">
+              <span>Corporate Rivalries</span>
+              <span>Venture Deals ↗</span>
+            </div>
+          </div>
+
+          <!-- Card Metadata -->
+          <div class="pt-4 px-1.5 flex items-end justify-between">
+            <div>
+              <p class="text-[10px] font-bold tracking-[0.14em] uppercase text-slate-400">
+                STARTUP &amp; VC MEDIA BRAND
+              </p>
+              <h3 class="font-display font-bold text-lg text-slate-900 mt-0.5">
+                Business Affairs India
+              </h3>
+            </div>
+            <span class="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-slate-900 group-hover:text-white text-slate-600 flex items-center justify-center text-xs transition-colors">
+              →
+            </span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 03 — EXPERIENCE & EDUCATION (FLIGHT PATH)
+    ========================================================== -->
+    <section id="experience" class="relative py-28 sm:py-36 px-6 sm:px-10 max-w-6xl mx-auto">
+      <!-- Drifting cloud accent on left -->
+      <svg class="cloud-drift-2 pointer-events-none absolute -left-28 top-[24%] w-[420px] opacity-80" viewBox="0 0 500 180" fill="none">
+        <path d="M40 150 C15 150, 0 132, 10 112 C18 95, 42 92, 58 98 C68 65, 112 52, 145 72 C168 42, 224 44, 248 76 C276 62, 316 74, 326 102 C354 102, 376 122, 368 148 Z" fill="#FFFFFF" fill-opacity="0.85"/>
+      </svg>
+
+      <!-- Section Heading -->
+      <div class="relative z-10 mb-16 sm:mb-24">
+        <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-slate-400 mb-3">
+          MY JOURNEY
+        </p>
+        <h2 class="font-display font-extrabold text-4xl sm:text-5xl md:text-[3.5rem] text-slate-900 tracking-tight leading-none">
+          Experience.
+        </h2>
+      </div>
+
+      <!-- Curved SVG Dotted Trajectory Path (Desktop & Tablet visual guide) -->
+      <div class="relative">
+        <svg id="journey-flight-svg" class="hidden md:block pointer-events-none absolute inset-0 w-full h-full overflow-visible z-0" viewBox="0 0 1000 920" fill="none" preserveAspectRatio="none">
+          <!-- Main sweeping S-curve dotted flight path -->
+          <path id="flight-curve-path" d="M 780 -40 C 860 140, 280 220, 310 430 C 340 620, 740 650, 620 940" stroke="#7C9AB8" stroke-width="2" class="flight-dash" stroke-opacity="0.65"/>
+
+          <!-- Sparkle / Star Waypoint 1 -->
+          <g transform="translate(650, 125)" class="star-twinkle">
+            <path d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z" fill="#94B8D8" stroke="#648EB5" stroke-width="1"/>
+          </g>
+
+          <!-- Sparkle / Star Waypoint 2 (Mid-air flip zone) -->
+          <g transform="translate(310, 430)" class="star-twinkle" style="animation-delay: 1s;">
+            <path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3 Z" fill="#FACC15" stroke="#D97706" stroke-width="1"/>
+          </g>
+
+          <!-- Sparkle / Star Waypoint 3 -->
+          <g transform="translate(565, 725)" class="star-twinkle" style="animation-delay: 2s;">
+            <path d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z" fill="#94B8D8" stroke="#648EB5" stroke-width="1"/>
+          </g>
+        </svg>
+
+        <!-- MILESTONES STACK -->
+        <div class="relative z-10 space-y-24 sm:space-y-32">
+
+          <!-- MILESTONE 1 (Left-aligned) -->
+          <div class="max-w-lg">
+            <p class="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-400 mb-2">
+              2026 — PRESENT
+            </p>
+            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+              Founder &amp; Web Builder
+            </h3>
+            <p class="text-sm font-semibold text-slate-600 mt-1">
+              Fruity Badger &amp; Business Affairs India
+            </p>
+            <p class="text-sm sm:text-[15px] text-slate-500 leading-relaxed mt-3">
+              Designing interactive 3D web storefronts, custom wax-seal brand emblems, and digital startup media in Bengaluru.
+            </p>
+            <!-- Circular / Rounded Tech & Venture Badges -->
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-white shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center text-[10px] font-bold">3D</span>
+                <span class="text-xs font-semibold text-slate-700">Three.js</span>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-white shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold">✦</span>
+                <span class="text-xs font-semibold text-slate-700">Brand Design</span>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-white shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center text-[10px] font-bold">VC</span>
+                <span class="text-xs font-semibold text-slate-700">Media</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MILESTONE 2 (Center-offset along the flight arc) -->
+          <div class="max-w-lg md:ml-auto md:mr-20 lg:mr-32">
+            <p class="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-400 mb-2">
+              2026
+            </p>
+            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+              Solo Hackathon Builder
+            </h3>
+            <p class="text-sm font-semibold text-slate-600 mt-1">
+              Fetch-A-Thon 3.0 (Fetch.ai Innovation Lab)
+            </p>
+            <p class="text-sm sm:text-[15px] text-slate-500 leading-relaxed mt-3">
+              Built and deployed autonomous uAgents and chat-protocol workflows on Agentverse.ai, including a Smart Agriculture Agent and Data Analytical Agent at Presidency University, Bengaluru.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-white shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] font-bold">F</span>
+                <span class="text-xs font-semibold text-slate-700">Fetch.ai</span>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-white shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold">A</span>
+                <span class="text-xs font-semibold text-slate-700">Agentverse</span>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-white shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center text-[10px] font-bold">μ</span>
+                <span class="text-xs font-semibold text-slate-700">uAgents</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MILESTONE 3 (Left-aligned before twilight transition) -->
+          <div class="max-w-lg">
+            <p class="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-400 mb-2">
+              2026 — PRESENT
+            </p>
+            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+              B.Tech Engineering Student (Batch 1)
+            </h3>
+            <p class="text-sm font-semibold text-slate-600 mt-1">
+              Amity University Bangalore
+            </p>
+            <p class="text-sm sm:text-[15px] text-slate-500 leading-relaxed mt-3">
+              Admitted via KCET; studying Python programming, Linear Algebra, HTML fundamentals, Engineering Physics, Environmental Studies, and Bio-Inspired Technologies.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-white shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-[10px] font-extrabold">AU</span>
+                <span class="text-xs font-semibold text-slate-700">Amity University</span>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-white shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-bold">Py</span>
+                <span class="text-xs font-semibold text-slate-700">Python &amp; Web</span>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-white shadow-sm">
+                <span class="w-5 h-5 rounded-full bg-slate-800 text-white flex items-center justify-center text-[9px] font-bold">K</span>
+                <span class="text-xs font-semibold text-slate-700">KCET</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 04 — CONTACT / MIDNIGHT LANDING FOOTER
+    ========================================================== -->
+    <footer id="contact" class="relative min-h-[82vh] flex flex-col justify-between pt-32 pb-10 px-6 sm:px-10 lg:px-16 text-white overflow-hidden">
+      <!-- Subtle Twilight Clouds & Starfield -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden">
+        <!-- Soft dark twilight cloud right -->
+        <svg class="cloud-drift-1 absolute top-[22%] -right-24 w-[480px] opacity-25" viewBox="0 0 500 180" fill="none">
+          <path d="M40 150 C15 150, 0 132, 10 112 C18 95, 42 92, 58 98 C68 65, 112 52, 145 72 C168 42, 224 44, 248 76 C276 62, 316 74, 326 102 C354 102, 376 122, 368 148 Z" fill="#93C5FD"/>
+        </svg>
+        <!-- Soft dark twilight cloud left -->
+        <svg class="cloud-drift-2 absolute bottom-[24%] -left-24 w-[440px] opacity-20" viewBox="0 0 500 180" fill="none">
+          <path d="M40 150 C15 150, 0 132, 10 112 C18 95, 42 92, 58 98 C68 65, 112 52, 145 72 C168 42, 224 44, 248 76 C276 62, 316 74, 326 102 C354 102, 376 122, 368 148 Z" fill="#60A5FA"/>
+        </svg>
+        <!-- Subtle Night Stars -->
+        <span class="star-twinkle absolute top-[18%] left-[22%] w-1 h-1 rounded-full bg-white/70"></span>
+        <span class="star-twinkle absolute top-[28%] right-[28%] w-1.5 h-1.5 rounded-full bg-sky-200/80" style="animation-delay: 0.9s;"></span>
+        <span class="star-twinkle absolute top-[44%] left-[12%] w-1 h-1 rounded-full bg-white/50" style="animation-delay: 1.6s;"></span>
+        <span class="star-twinkle absolute top-[15%] right-[14%] w-1 h-1 rounded-full bg-amber-200/70" style="animation-delay: 2.2s;"></span>
+      </div>
+
+      <!-- Main Call-To-Action Headline -->
+      <div class="relative z-10 max-w-6xl w-full mx-auto my-auto">
+        <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-slate-400 mb-4">
+          GET IN TOUCH
+        </p>
+        <h2 class="font-display font-extrabold text-5xl sm:text-6xl md:text-[4.5rem] text-white tracking-tight leading-[1.02]">
+          Let's build<br />something.
+        </h2>
+
+        <!-- Landing Zone Anchor where the character touches down in crouch -->
+        <div class="mt-10 sm:mt-14 flex items-center justify-between">
+          <div class="max-w-md text-sm sm:text-base text-slate-300 leading-relaxed">
+            Open to collaborating on autonomous Fetch.ai agents, interactive 3D web builds, and early-stage startup ideas.
+          </div>
+          <!-- Invisible target anchor for the character landing crouch -->
+          <div id="landing-zone-anchor" class="w-40 h-44 flex items-end justify-center relative">
+            <!-- Subtle glowing landing spotlight -->
+            <div class="w-32 h-5 rounded-full bg-amber-400/15 blur-md"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Ground Plane & Links Bar -->
+      <div class="relative z-10 max-w-6xl w-full mx-auto pt-8 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-300">
+        <!-- Left: Copyable Contact Trigger + Location -->
+        <div class="flex flex-wrap items-center gap-4">
+          <button id="copy-email-btn" onclick="copyContactHandle()" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-medium transition-all cursor-pointer">
+            <span id="copy-email-label">adityakiranpatil@outlook.com</span>
+            <span id="copy-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-semibold">Copy</span>
+          </button>
+          <span class="text-slate-400 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Bengaluru, India
+          </span>
+        </div>
+
+        <!-- Right: GitHub, Instagram & Back to Top -->
+        <div class="flex flex-wrap items-center gap-5 font-medium">
+          <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+            GitHub ↗
+          </a>
+          <a href="https://instagram.com/businessaffairsindia" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+            @businessaffairsindia ↗
+          </a>
+          <button onclick="scrollToTop()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+            <span>Back to top</span>
+            <span>↑</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- =========================================================
+       PROJECT DETAIL MODAL (CLICKABLE POLAROID CARDS)
+  ========================================================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all">
+      <button onclick="closeProjectModal()" aria-label="Close modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold cursor-pointer">
+        ✕
+      </button>
+      <p id="modal-category" class="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-400"></p>
+      <h3 id="modal-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1"></h3>
+      <p id="modal-desc" class="text-sm sm:text-base text-slate-600 leading-relaxed mt-4"></p>
+      <div id="modal-tags" class="mt-6 flex flex-wrap gap-2"></div>
+      <div class="mt-7 pt-5 border-t border-slate-100 flex justify-end">
+        <button onclick="closeProjectModal()" class="px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold tracking-wide transition-colors cursor-pointer">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST MESSAGE BOX (NO alert()) -->
+  <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xl border border-white/15 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-text">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       60FPS SCROLL CHOREOGRAPHY & INTERACTIVITY ENGINE
+  ========================================================== -->
+  <script>
+    (function () {
+      const rig = document.getElementById('hero-character-rig');
+      const poseSeated = document.getElementById('pose-seated');
+      const poseFlying = document.getElementById('pose-flying');
+      const poseLanded = document.getElementById('pose-landed');
+
+      const chairAnchor = document.getElementById('hero-chair-anchor');
+      const landingAnchor = document.getElementById('landing-zone-anchor');
+      const aboutSection = document.getElementById('about');
+      const workSection = document.getElementById('work');
+      const expSection = document.getElementById('experience');
+      const contactSection = document.getElementById('contact');
+
+      // Smoothed interpolation state
+      let currentProgress = 0;
+      let targetProgress = 0;
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      // Compute viewport target coordinates based on scroll position
+      function updateCharacterFrame() {
+        const scrollY = window.scrollY || window.pageYOffset;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        targetProgress = docHeight > 0 ? clamp(scrollY / docHeight, 0, 1) : 0;
+
+        // Smooth 60fps damping
+        currentProgress += (targetProgress - currentProgress) * 0.14;
+        if (Math.abs(targetProgress - currentProgress) < 0.0002) {
+          currentProgress = targetProgress;
+        }
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isMobile = vw < 768;
+
+        // 1. Get exact screen rect of the Hero office chair
+        const chairRect = chairAnchor.getBoundingClientRect();
+        const chairCenterX = chairRect.left + chairRect.width / 2;
+        const chairCenterY = chairRect.top + chairRect.height / 2 - (isMobile ? 8 : 12);
+
+        // 2. Get exact screen rect of the Footer landing mat
+        const landRect = landingAnchor.getBoundingClientRect();
+        const landCenterX = landRect.left + landRect.width / 2;
+        const landCenterY = landRect.top + landRect.height / 2 + (isMobile ? 10 : 16);
+
+        // Key scroll phase thresholds
+        const launchEnd = 0.085;     // Finishes launching out of the office chair
+        const flipStart = 0.52;      // Enters Experience section mid-air flip
+        const flipEnd = 0.68;        // Completes 360-degree somersault
+        const landStart = 0.86;      // Begins touchdown flare into footer
+
+        let x = chairCenterX;
+        let y = chairCenterY;
+        let rotateDeg = 0;
+        let scale = 1;
+
+        if (currentProgress <= launchEnd) {
+          // PHASE A: Seated -> Launching upward out of the chair
+          const t = easeInOutCubic(currentProgress / launchEnd);
+          const flightStartX = isMobile ? vw * 0.78 : vw * 0.80;
+          const flightStartY = isMobile ? vh * 0.34 : vh * 0.38;
+
+          x = lerp(chairCenterX, flightStartX, t);
+          // Upward launch arc before settling into glide height
+          const launchArc = Math.sin(t * Math.PI) * (isMobile ? -55 : -95);
+          y = lerp(chairCenterY, flightStartY, t) + launchArc;
+          rotateDeg = lerp(0, -16, t);
+          scale = lerp(1, isMobile ? 0.85 : 0.92, t);
+        } else if (currentProgress < landStart) {
+          // PHASE B: Skydiving / Gliding along curved S-trajectory through About, Work & Experience
+          const flightT = (currentProgress - launchEnd) / (landStart - launchEnd);
+
+          // Horizontal sweeping S-curve across viewport
+          // Starts right (0.80vw) -> sweeps left through Experience (0.34vw) -> sweeps right toward landing (0.72vw)
+          const baseRight = isMobile ? vw * 0.78 : vw * 0.78;
+          const sweepLeft = isMobile ? vw * 0.28 : vw * 0.34;
+          const sweepBack = isMobile ? vw * 0.68 : vw * 0.72;
+
+          if (flightT < 0.58) {
+            const seg = easeInOutCubic(flightT / 0.58);
+            x = lerp(baseRight, sweepLeft, seg);
+          } else {
+            const seg = easeInOutCubic((flightT - 0.58) / 0.42);
+            x = lerp(sweepLeft, sweepBack, seg);
+          }
+
+          // Gentle vertical floating bob in viewport center-upper band
+          const baseFlightY = isMobile ? vh * 0.36 : vh * 0.42;
+          const bob = Math.sin(flightT * Math.PI * 3) * 18;
+          y = baseFlightY + bob;
+
+          // Banking tilt + 360-degree mid-air somersault flip in Experience section
+          let baseBank = flightT < 0.58 ? -16 : 16;
+          let flipAngle = 0;
+          if (currentProgress >= flipStart && currentProgress <= flipEnd) {
+            const flipT = easeInOutCubic((currentProgress - flipStart) / (flipEnd - flipStart));
+            flipAngle = flipT * 360;
+          }
+
+          rotateDeg = baseBank + flipAngle;
+          scale = isMobile ? 0.85 : 0.92;
+        } else {
+          // PHASE C: Smooth transition into three-point superhero landing crouch on footer pad
+          const landT = easeInOutCubic((currentProgress - landStart) / (1 - landStart));
+          const preLandX = isMobile ? vw * 0.68 : vw * 0.72;
+          const preLandY = isMobile ? vh * 0.36 : vh * 0.42;
+
+          x = lerp(preLandX, landCenterX, landT);
+          y = lerp(preLandY, landCenterY, landT);
+          rotateDeg = lerp(14, 0, landT);
+          scale = lerp(isMobile ? 0.85 : 0.92, 1, landT);
+        }
+
+        // Apply GPU-accelerated transform
+        rig.style.left = `${x}px`;
+        rig.style.top = `${y}px`;
+        rig.style.transform = `rotate(${rotateDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+
+        // Crossfade between Seated, Skydiving, and Landed SVG poses
+        if (currentProgress < 0.025) {
+          poseSeated.style.opacity = '1';
+          poseFlying.style.opacity = '0';
+          poseLanded.style.opacity = '0';
+        } else if (currentProgress >= 0.93) {
+          poseSeated.style.opacity = '0';
+          poseFlying.style.opacity = '0';
+          poseLanded.style.opacity = '1';
+        } else {
+          poseSeated.style.opacity = '0';
+          poseFlying.style.opacity = '1';
+          poseLanded.style.opacity = '0';
+        }
+
+        requestAnimationFrame(updateCharacterFrame);
+      }
+
+      // Start animation loop on window load
+      window.addEventListener('load', function () {
+        requestAnimationFrame(updateCharacterFrame);
+      });
+
+      // Fallback start in case script executes after load
+      if (document.readyState === 'complete') {
+        requestAnimationFrame(updateCharacterFrame);
+      }
+    })();
+
+    // Project Modal Data & Handlers
+    const PROJECTS = {
+      'fruity-badger': {
+        category: '3D E-Commerce Experience',
+        title: 'Fruity Badger',
+        desc: 'A matte black and gold Three.js luxury fruit brand showcase featuring a custom honey badger crest, Brix sweetness filters, and an interactive crate configurator engineered for tactile web storytelling.',
+        tags: ['Three.js', 'WebGL', 'Brand Identity', 'Interactive UI']
+      },
+      'fetch-agents': {
+        category: 'Autonomous AI Systems',
+        title: 'Fetch.ai & Smart Agri Agents',
+        desc: 'Multi-agent prototyping built on Agentverse.ai and uAgents, featuring a Smart Agriculture Agent and Data Analytical Agent with chat-protocol workflows built solo for Fetch-A-Thon 3.0 at Presidency University, Bengaluru.',
+        tags: ['Fetch.ai', 'Agentverse.ai', 'uAgents', 'Python']
+      },
+      'business-affairs': {
+        category: 'Startup & VC Media Brand',
+        title: 'Business Affairs India',
+        desc: 'Digital media publication and Instagram platform (@businessaffairsindia) covering India’s startup ecosystem, venture capital deals, founder playbooks, and corporate rivalries.',
+        tags: ['Startup Media', 'Venture Capital', 'Editorial Design', 'Social Growth']
+      }
+    };
+
+    function openProjectModal(key) {
+      const data = PROJECTS[key];
+      if (!data) return;
+
+      document.getElementById('modal-category').textContent = data.category;
+      document.getElementById('modal-title').textContent = data.title;
+      document.getElementById('modal-desc').textContent = data.desc;
+
+      const tagsWrap = document.getElementById('modal-tags');
+      tagsWrap.innerHTML = '';
+      data.tags.forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold';
+        span.textContent = tag;
+        tagsWrap.appendChild(span);
+      });
+
+      const modal = document.getElementById('project-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById('project-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Close modal on backdrop click or Escape key
+    document.getElementById('project-modal').addEventListener('click', function (e) {
+      if (e.target === this) closeProjectModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeProjectModal();
+    });
+
+    // Copy Contact Email using document.execCommand('copy') for iframe safety
+    function copyContactHandle() {
+      const emailText = document.getElementById('copy-email-label').textContent.trim();
+      const tempInput = document.createElement('textarea');
+      tempInput.value = emailText;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+
+      try {
+        document.execCommand('copy');
+        const badge = document.getElementById('copy-badge');
+        badge.textContent = 'Copied!';
+        showToast('Copied ' + emailText);
+        setTimeout(() => {
+          badge.textContent = 'Copy';
+        }, 2200);
+      } catch (err) {
+        showToast('Press Ctrl+C to copy');
+      } finally {
+        document.body.removeChild(tempInput);
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-text').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
